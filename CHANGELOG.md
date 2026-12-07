@@ -4,6 +4,23 @@
 
 Fugueti on Launcher3 from Android 17, published as the nightly.
 
+* The nightly now requires Android 17. On Android 16 it installed but crashed on every start,
+  because Launcher3 from Android 17 relies on parts of the system that only Android 17 has.
+  Android 16 and older keep using the 16.x releases.
+* Any image from the gallery can be one app's icon: long-press the app > Customize > tap the
+  icon > Choose image. The image is cropped to a square, keeps working if the original is
+  deleted and is saved in backups (Fugueti backup files and Android's backup). Before, an app's
+  icon could only come from an installed icon pack.
+* New "Suggested apps in dock" switch (Dock settings and Suggestions settings). Turning it off
+  keeps the empty dock spots empty; suggestions elsewhere stay as they are. Before, the only way
+  was turning off all suggestions or dismissing each suggested app.
+* Icon packs and icons chosen for one app show again on the nightly. Since the move to
+  Launcher3 from Android 17, the icon cache used Android's own icon loader, which ignores them:
+  the choice was saved but the original icon stayed.
+* The Google feed no longer stops opening after another launcher that the Google app does not
+  accept (such as Lawnchair from Google Play) is opened: the Google app dropped Fugueti's feed
+  window without saying so, and the feed only came back after the Google app restarted. Fugueti
+  now notices it and connects to the feed again.
 * New installs no longer ask for notification access the first time At a Glance's settings
   open, and At a Glance no longer shows "Tap to set up": Now playing, the only item that needs
   that access, starts off. Turn it on in At a Glance > Now playing. Existing setups keep it as

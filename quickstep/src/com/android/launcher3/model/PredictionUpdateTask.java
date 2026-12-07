@@ -68,6 +68,9 @@ public class PredictionUpdateTask implements ModelUpdateTask {
             @NonNull AllAppsList apps) {
         IconCache iconCache = taskController.getIconCache();
         Context context = taskController.getContext();
+        // Fugueti: the dock can turn off its suggestions and keep the app drawer ones
+        List<AppTarget> targets = app.fugueti.home.DockSuggestions.filter(
+                context, mPredictorState.containerId, mTargets);
 
         // TODO: remove this
         LauncherPrefs.get(context).put(LAST_PREDICTION_ENABLED, !mTargets.isEmpty());
@@ -79,8 +82,8 @@ public class PredictionUpdateTask implements ModelUpdateTask {
                         .map(info -> info.user)
                         .collect(Collectors.toSet());
 
-        List<ItemInfo> items = new ArrayList<>(mTargets.size());
-        for (AppTarget target : mTargets) {
+        List<ItemInfo> items = new ArrayList<>(targets.size());
+        for (AppTarget target : targets) {
             WorkspaceItemInfo itemInfo;
             ShortcutInfo si = target.getShortcutInfo();
             if (si != null) {

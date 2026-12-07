@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- With minSdk 37 aapt drops quickstep's base task_desktop.xml (Lawnchair's layout-v31 copy
+         wins), and that base layout was the only place declaring this id. -->
+    <item type="id" name="desktop_content" />
+</resources>

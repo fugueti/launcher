@@ -4,6 +4,10 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.LauncherApps
 import android.util.Log
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -12,6 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.fugueti.icons.CustomIconImages
 import app.lawnchair.data.iconoverride.IconOverrideRepository
 import app.lawnchair.icons.picker.IconPickerItem
 import app.lawnchair.ui.preferences.LocalNavController
@@ -48,18 +53,35 @@ fun SelectIconPreference(componentKey: ComponentKey) {
     val model = launcherAppState.model
 
     val repo = IconOverrideRepository.INSTANCE.get(context)
-    OnResult<IconPickerItem> { item ->
+    // Fugueti: replacing or resetting an icon deletes the image it used (if it was one)
+    fun applyOverride(item: IconPickerItem?) {
         scope.launch {
-            repo.setOverride(componentKey, item)
+            val previous = repo.overridesMap[componentKey]
+            if (item != null) repo.setOverride(componentKey, item) else repo.deleteOverride(componentKey)
             // Refresh package icons while the model is still loaded; forceReload alone can
             // skip PackageUpdatedTask and leave icon-cache entries that look "fresh".
             // onAppIconChanged is @WorkerThread (blocking ShortcutManager query).
             withContext(Dispatchers.IO) {
+                if (previous != item) CustomIconImages.delete(context, previous)
                 model.onAppIconChanged(componentKey.componentName.packageName, componentKey.user)
             }
             (context as Activity).let {
                 it.setResult(Activity.RESULT_OK)
                 it.finish()
+            }
+        }
+    }
+    OnResult<IconPickerItem> { item -> applyOverride(item) }
+
+    // Fugueti: any image from the gallery as this app's icon (Android's photo picker, no permission)
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val fileName = withContext(Dispatchers.IO) { CustomIconImages.save(context, uri) }
+            if (fileName == null) {
+                Toast.makeText(context, R.string.fugueti_icon_image_failed, Toast.LENGTH_SHORT).show()
+            } else {
+                applyOverride(CustomIconImages.item(fileName, label))
             }
         }
     }
@@ -72,21 +94,7 @@ fun SelectIconPreference(componentKey: ComponentKey) {
             preferenceGroupItems(1, isFirstChild = true) {
                 ClickablePreference(
                     label = stringResource(id = R.string.icon_picker_reset_to_default),
-                    onClick = {
-                        scope.launch {
-                            repo.deleteOverride(componentKey)
-                            withContext(Dispatchers.IO) {
-                                model.onAppIconChanged(
-                                    componentKey.componentName.packageName,
-                                    componentKey.user,
-                                )
-                            }
-                            (context as Activity).let {
-                                it.setResult(Activity.RESULT_OK)
-                                it.finish()
-                            }
-                        }
-                    },
+                    onClick = { applyOverride(null) },
                 )
             }
         }
@@ -94,7 +102,16 @@ fun SelectIconPreference(componentKey: ComponentKey) {
             items = iconPacks,
             isFirstChild = !hasOverride,
             heading = { stringResource(id = R.string.pick_icon_from_label) },
-        ) { _, iconPack ->
+        ) { index, iconPack ->
+            if (index == 0) {
+                ClickablePreference(
+                    label = stringResource(id = R.string.fugueti_icon_choose_image),
+                    onClick = {
+                        mMSDLPlayerWrapper.playToken(MSDLToken.TAP_MEDIUM_EMPHASIS)
+                        imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    },
+                )
+            }
             AppItem(
                 label = iconPack.name,
                 icon = remember(iconPack) { iconPack.icon.toBitmap() },

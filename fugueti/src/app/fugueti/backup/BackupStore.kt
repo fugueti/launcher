@@ -43,7 +43,7 @@ object BackupStore {
     const val FILES_PREFIX = "files/"
 
     /** Folders of [Context.getFilesDir] that go into the backup. */
-    private val EXTRA_DIRS = listOf("customFonts", "wallpapers")
+    private val EXTRA_DIRS = listOf("customFonts", "wallpapers", "customIcons")
 
     /** Room tables of [AppDatabase] (icon overrides, saved wallpapers, drawer folders). */
     private val APP_DB_TABLES = listOf("IconOverride", "Wallpapers", "Folders", "FolderItems")

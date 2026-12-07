@@ -80,7 +80,8 @@ line and nothing is published until a version is tagged.
 
 The nightly is the next major version, Fugueti on Launcher3 from Android 17. It is a separate app
 (`app.fugueti.launcher.nightly`, dark icon) that installs next to the stable one and updates
-itself from *Settings → About*. Nightlies have the newest changes and the newest bugs: make a
+itself from *Settings → About*. It requires Android 17; on older versions use the stable
+release. Nightlies have the newest changes and the newest bugs: make a
 backup first. Nightlies built from `main` before the move to `17-dev` do not update to it on
 their own; install the current nightly once by hand.
 

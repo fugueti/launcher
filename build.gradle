@@ -29,7 +29,10 @@ allprojects {
                 }
             }
             defaultConfig {
-                minSdk = 26
+                // Fugueti: Launcher3 from Android 17 uses framework classes that only exist on
+                // Android 17 (DesktopModeCompatPolicy, ...) and crashed on start on Android 16.
+                // Android 16 and older stay on the 16.x line (main).
+                minSdk = 37
                 targetSdk = 37
                 vectorDrawables.useSupportLibrary = true
             }
@@ -289,7 +292,7 @@ android {
 
         withQuickstep {
             dimension "recents"
-            minSdk = 26
+            minSdk = 37
         }
 
         github {

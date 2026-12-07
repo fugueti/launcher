@@ -212,11 +212,17 @@ constructor(
                 awaitClose { contentResolver.unregisterContentObserver(observer) }
             }
             .map {
-                Settings.Secure.getInt(
-                    contentResolver,
-                    Settings.Secure.MIRROR_BUILT_IN_DISPLAY,
-                    0,
-                ) != 0
+                // Fugueti: before Android 17 this key is @hide and not readable by apps, and the
+                // SecurityException crashed the launcher on every start. Treat it as off.
+                try {
+                    Settings.Secure.getInt(
+                        contentResolver,
+                        Settings.Secure.MIRROR_BUILT_IN_DISPLAY,
+                        0,
+                    ) != 0
+                } catch (e: SecurityException) {
+                    false
+                }
             }
 
     override val displayChangeEvent: Flow<Int> =

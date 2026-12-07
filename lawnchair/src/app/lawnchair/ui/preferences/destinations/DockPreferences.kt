@@ -86,6 +86,12 @@ fun DockPreferences(modifier: Modifier = Modifier) {
                     adapter = prefs2.enableLabelInDock.getAdapter(),
                     label = stringResource(id = R.string.show_labels),
                 )
+                // Fugueti: also under Suggestions
+                SwitchPreference(
+                    adapter = prefs2.dockSuggestions.getAdapter(),
+                    label = stringResource(id = R.string.fugueti_dock_suggestions),
+                    description = stringResource(id = R.string.fugueti_dock_suggestions_desc),
+                )
             }
         }
     }

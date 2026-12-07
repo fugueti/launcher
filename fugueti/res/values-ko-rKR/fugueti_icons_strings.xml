@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fugueti Launcher strings: app icons and dock suggestions (GPL-3.0-or-later). -->
+<resources>
+    <!-- Switch (Dock and Suggestions settings): suggested apps in the empty dock spots. -->
+    <string name="fugueti_dock_suggestions">독의 추천 앱</string>
+    <string name="fugueti_dock_suggestions_desc">독의 빈자리를 추천 앱으로 채우기</string>
+    <!-- Customize > icon: use any image from the gallery as this app's icon. -->
+    <string name="fugueti_icon_choose_image">이미지 선택</string>
+    <string name="fugueti_icon_image_failed">이 이미지를 사용할 수 없습니다</string>
+</resources>

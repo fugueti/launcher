@@ -286,7 +286,7 @@ class LawnchairBackup(
                             it.value.inputStream().use { input -> input.copyTo(out) }
                         }
                         if (contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS)) {
-                            // Fugueti: custom fonts and saved wallpapers
+                            // Fugueti: custom fonts, saved wallpapers and custom app icons
                             BackupStore.extraFiles(context).forEach { (name, file) ->
                                 out.putNextEntry(ZipEntry(name))
                                 file.inputStream().use { input -> input.copyTo(out) }

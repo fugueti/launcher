@@ -113,6 +113,14 @@ private fun AppPredictionsFeature(
             description = if (canUseAppPrediction) null else stringResource(R.string.app_predictions_disable_reason_pre_q_description),
             enabled = canUseAppPrediction,
         )
+        // Fugueti: dock suggestions apart from the app drawer ones
+        if (predictionModeAdapter.state.value != NoPredictor) {
+            SwitchPreference(
+                adapter = prefs2.dockSuggestions.getAdapter(),
+                label = stringResource(R.string.fugueti_dock_suggestions),
+                description = stringResource(R.string.fugueti_dock_suggestions_desc),
+            )
+        }
         when (predictionModeAdapter.state.value) {
             SystemPredictor -> SystemSuggestionsPreference()
 

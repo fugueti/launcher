@@ -86,6 +86,8 @@ class IconOverrideRepository @Inject constructor(
 
     suspend fun deleteAll() {
         dao.deleteAll()
+        // Fugueti: images chosen from the gallery
+        app.fugueti.icons.CustomIconImages.deleteAll(context)
         _overridesMap = emptyMap()
         LauncherAppState.getInstance(context).model.reloadIfActive("Lawnchair")
     }

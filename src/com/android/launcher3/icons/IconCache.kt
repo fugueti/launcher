@@ -33,6 +33,7 @@ import android.util.Log
 import android.util.SparseArray
 import androidx.annotation.AnyThread
 import androidx.annotation.VisibleForTesting
+import app.lawnchair.icons.LawnchairIconProvider
 import com.android.launcher3.Flags
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.LauncherSettings.Favorites
@@ -89,7 +90,9 @@ constructor(
     idp: InvariantDeviceProfile,
     @Named("ICONS_DB") dbFileName: String?,
     private val userManager: UserCache,
-    iconProvider: LauncherIconProvider,
+    // Fugueti: Lawnchair's provider (icon packs, per-app icons), as on 16; the Dagger binding of
+    // LauncherIconProvider is AOSP's LauncherIconProviderImpl, which ignores them
+    iconProvider: LawnchairIconProvider,
     private val installSessionHelper: InstallSessionHelper,
     private val iconPool: IconPool,
     private val instantAppResolver: InstantAppResolver,
