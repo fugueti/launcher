@@ -48,6 +48,7 @@ object AndroidBackupRestore {
         "files/datastore/preferences.preferences_pb",
         "files/customFonts",
         "files/wallpapers",
+        "files/customIcons",
     )
 
     private var dialog: AlertDialog? = null

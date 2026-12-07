@@ -26,6 +26,7 @@ import android.util.ArrayMap
 import android.util.Log
 import androidx.core.content.getSystemService
 import androidx.core.graphics.drawable.toDrawable
+import app.fugueti.icons.CustomIconImages
 import app.lawnchair.data.iconoverride.IconOverrideRepository
 import app.lawnchair.icons.iconpack.IconPack
 import app.lawnchair.icons.iconpack.IconPackProvider
@@ -161,7 +162,10 @@ class LawnchairIconProvider @Inject constructor(
         val iconPackIcon = iconPackEntry?.let { iconPackProvider.getDrawable(it, iconDpi, user) }
         val baseIcon = iconPackIcon ?: super.getIcon(info, appInfo, iconDpi)
 
-        if (!themedIconsEnabled || iconEntry == null) {
+        // Fugueti: an image the user chose is shown as it is, never replaced by a themed icon
+        if (!themedIconsEnabled || iconEntry == null ||
+            (iconPackIcon != null && CustomIconImages.isCustomImage(iconEntry.packPackageName))
+        ) {
             return baseIcon
         }
 

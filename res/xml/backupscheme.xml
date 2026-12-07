@@ -36,9 +36,10 @@
     <exclude domain="database" path="restored.db-shm" />
     <exclude domain="database" path="restored.db.owner" />
     <include domain="sharedpref" path="com.android.launcher3.prefs.xml" />
-    <!-- Fugueti's settings (PreferenceManager2), custom fonts and saved wallpapers. -->
+    <!-- Fugueti's settings (PreferenceManager2), custom fonts, saved wallpapers and custom app icons. -->
     <include domain="file" path="datastore/preferences.preferences_pb" />
     <include domain="file" path="customFonts" />
     <include domain="file" path="wallpapers" />
+    <include domain="file" path="customIcons" />
     <include domain="file" path="downgrade_schema.json" />
 </full-backup-content>

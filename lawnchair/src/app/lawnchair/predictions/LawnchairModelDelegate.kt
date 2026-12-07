@@ -165,6 +165,8 @@ class LawnchairModelDelegate @Inject constructor(
             .combine(prefs2.predictionMode.get()) { enabled, mode ->
                 if (enabled) mode else NoPredictor
             }
+            // Fugueti: turning dock suggestions on or off refills or empties the dock
+            .combine(prefs2.dockSuggestions.get()) { mode, dock -> mode to dock }
             .distinctUntilChanged()
             .drop(1) // Skip
             .onEach { MODEL_EXECUTOR.execute { recreatePredictors() } }

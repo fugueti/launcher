@@ -6,6 +6,7 @@ import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Process
 import android.os.UserHandle
+import app.fugueti.icons.CustomIconImages
 import app.lawnchair.icons.ClockMetadata
 import app.lawnchair.icons.CustomAdaptiveIconDrawable
 import app.lawnchair.icons.picker.IconEntry
@@ -44,11 +45,16 @@ class IconPackProvider @Inject constructor(
     }
 
     fun getClockMetadata(iconEntry: IconEntry): ClockMetadata? {
+        if (CustomIconImages.isCustomImage(iconEntry.packPackageName)) return null
         val iconPack = getIconPackOrSystem(iconEntry.packPackageName) ?: return null
         return iconPack.getClock(iconEntry)
     }
 
     fun getDrawable(iconEntry: IconEntry, iconDpi: Int, user: UserHandle): Drawable? {
+        // Fugueti: an image from the gallery chosen for this app
+        if (CustomIconImages.isCustomImage(iconEntry.packPackageName)) {
+            return CustomIconImages.load(context, iconEntry.name)
+        }
         val iconPack = getIconPackOrSystem(iconEntry.packPackageName) ?: return null
         iconPack.loadBlocking()
         val drawable = iconPack.getIcon(iconEntry, iconDpi) ?: return null

@@ -55,6 +55,24 @@ public class LauncherClient {
     public boolean mDestroyed = false;
     private Bundle mLayoutBundle;
 
+    /**
+     * Fugueti: the Google app answers every window attach with overlayStatusChanged(). When another
+     * launcher that it does not accept (e.g. Lawnchair from Google Play) binds its feed service,
+     * the Google app drops the feed window it built for us but keeps our connection alive, so
+     * attaching again goes unanswered and the feed never opens until the Google app restarts.
+     * If the attach in onStart() gets no answer, bind the service from scratch.
+     */
+    boolean mAwaitingStatus = false;
+    private static final long STATUS_TIMEOUT_MS = 2000;
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
+    private final Runnable mStatusTimeout = () -> {
+        if (!mDestroyed && mAwaitingStatus && (mActivityState & 1) != 0) {
+            mAwaitingStatus = false;
+            Log.i(TAG, "Feed did not answer the window attach: reconnecting");
+            reconnect();
+        }
+    };
+
     public static class OverlayCallback extends ILauncherOverlayCallback.Stub implements Callback {
         public LauncherClient mClient;
         private final Handler mUIHandler = new Handler(Looper.getMainLooper(), this);
@@ -109,6 +127,7 @@ public class LauncherClient {
                     mWindowManager.updateViewLayout(mWindow.getDecorView(), attributes);
                     return true;
                 case 4:
+                    mClient.mAwaitingStatus = false;
                     mClient.setServiceState(message.arg1);
                     if (mClient.mScrollCallback instanceof ISerializableScrollCallback) {
                         ((ISerializableScrollCallback) mClient.mScrollCallback).setPersistentFlags(message.arg1);
@@ -213,7 +232,10 @@ public class LauncherClient {
                 // owns the feed. Without this, using another Fugueti build (e.g. the nightly) left
                 // the feed opening in that app's hidden window. exchangeConfig() also sends the
                 // activity state.
+                mAwaitingStatus = true;
                 exchangeConfig();
+                mHandler.removeCallbacks(mStatusTimeout);
+                mHandler.postDelayed(mStatusTimeout, STATUS_TIMEOUT_MS);
             }
         }
     }
@@ -234,6 +256,7 @@ public class LauncherClient {
 
     public void onDestroy() {
         mDestroyed = true;
+        mHandler.removeCallbacks(mStatusTimeout);
         try {
             mActivity.unregisterReceiver(googleInstallListener);
         } catch (Exception ignored) {
@@ -259,7 +282,8 @@ public class LauncherClient {
         mBaseService.disconnect();
         mLauncherService.disconnect();
         LauncherClient.loadApiVersion(mActivity);
-        if ((mActivityState & 2) != 0) {
+        // Fugueti: also when only started (the status timeout can fire before onResume()).
+        if ((mActivityState & 3) != 0) {
             connect();
         }
     }

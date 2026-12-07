@@ -421,6 +421,12 @@ class PreferenceManager2 @Inject constructor(
         defaultValue = true,
     )
 
+    // Fugueti: suggested apps in the empty dock spots, separate from the app drawer suggestions
+    val dockSuggestions = preference(
+        key = booleanPreferencesKey(name = "fugueti_dock_suggestions"),
+        defaultValue = true,
+    )
+
     val predictionMode = preference(
         key = stringPreferencesKey(name = "prediction_mode"),
         defaultValue = PredictionMode.fromString(context.getString(R.string.config_default_prediction_mode)),

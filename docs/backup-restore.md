@@ -15,7 +15,7 @@ A `.lawnchairbackup` is a zip (`LawnchairBackup.create`):
 | `com.android.launcher3.prefs.xml` | the launcher's SharedPreferences (Lawnchair's `PreferenceManager`, grid prefs `pref_workspaceColumns`, `pref_workspaceRows`, `pref_hotseatColumns`, ...) |
 | `preferences.preferences_pb` | the DataStore of `PreferenceManager2` (every Fugueti setting: search bar, gestures, drawer, ...) |
 | `preferences` | the app database (`AppDatabase`: saved wallpapers, custom icons, ...) |
-| `files/...` | fonts and saved wallpapers |
+| `files/...` | fonts, saved wallpapers and custom app icons (images from the gallery, `files/customIcons`; the `IconOverride` rows in `preferences` point to them by file name) |
 | `screenshot.png`, `wallpaper.png` | preview shown on the restore screen (only a picture; the database is what is restored) |
 
 Settings are backed up **whole**: every new preference, in either store, is in the backup without
@@ -85,7 +85,7 @@ Fugueti backup file holds: the whole `databases` folder except caches and tempor
 home screen database is named after the grid, `launcher_{rows}_{columns}_{dock}.db`, so no fixed
 list works; until 16.0.5 the list had only Launcher3's names and the home screen was never
 backed up), `com.android.launcher3.prefs.xml`, the DataStore (`files/datastore/preferences.preferences_pb`),
-`files/customFonts` and `files/wallpapers`. `onFullBackup` checkpoints the databases first
+`files/customFonts`, `files/wallpapers` and `files/customIcons`. `onFullBackup` checkpoints the databases first
 (`AndroidBackupRestore.prepareForBackup`).
 
 Android restores them when the app is installed, before it ever runs, so the app cannot ask
@@ -93,7 +93,7 @@ first. Instead (`AndroidBackupRestore`):
 
 1. `onRestoreFinished` (restricted backup process: no `LawnchairApp`, so nothing that needs the
    IDP or the Dagger graph) moves the restored databases (`launcher*`, `preferences*`), the prefs
-   XML, the DataStore and the two folders to `no_backup/android_restore/` and does **not** call
+   XML, the DataStore and the three folders to `no_backup/android_restore/` and does **not** call
    `RestoreDbTask.setPending`. If no home screen database was restored (backups from 16.0.5 and
    before), or moving fails, the stock path runs.
 2. The first start is a new install (default layout and settings) and

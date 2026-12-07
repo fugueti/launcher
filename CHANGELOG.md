@@ -1,5 +1,19 @@
 # Fugueti Launcher changelog
 
+## 16.0.7 (2026-12-07)
+
+* Any image from the gallery can be one app's icon: long-press the app > Customize > tap the
+  icon > Choose image. The image is cropped to a square, keeps working if the original is
+  deleted and is saved in backups (Fugueti backup files and Android's backup). Before, an app's
+  icon could only come from an installed icon pack.
+* New "Suggested apps in dock" switch (Dock settings and Suggestions settings). Turning it off
+  keeps the empty dock spots empty; suggestions elsewhere stay as they are. Before, the only way
+  was turning off all suggestions or dismissing each suggested app.
+* The Google feed no longer stops opening after another launcher that the Google app does not
+  accept (such as Lawnchair from Google Play) is opened: the Google app dropped Fugueti's feed
+  window without saying so, and the feed only came back after the Google app restarted. Fugueti
+  now notices it and connects to the feed again.
+
 ## 16.0.6 (2026-11-28)
 
 * New installs no longer ask for notification access the first time At a Glance's settings
