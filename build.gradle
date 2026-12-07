@@ -29,10 +29,7 @@ allprojects {
                 }
             }
             defaultConfig {
-                // Fugueti: Launcher3 from Android 17 uses framework classes that only exist on
-                // Android 17 (DesktopModeCompatPolicy, ...) and crashed on start on Android 16.
-                // Android 16 and older stay on the 16.x line (main).
-                minSdk = 37
+                minSdk = 26
                 targetSdk = 37
                 vectorDrawables.useSupportLibrary = true
             }
@@ -292,7 +289,6 @@ android {
 
         withQuickstep {
             dimension "recents"
-            minSdk = 37
         }
 
         github {
@@ -304,6 +300,12 @@ android {
         nightly {
             applicationId 'app.fugueti.launcher.nightly'
             dimension "channel"
+            // Fugueti: Launcher3 from Android 17 uses framework classes that only exist on
+            // Android 17 (DesktopModeCompatPolicy, ...) and crashed on start on Android 16.
+            // Android 16 and older stay on the 16.x line (main). Only the nightly is published
+            // from 17-dev; the github variant keeps a low minSdk so Robolectric (up to API 36)
+            // can run the unit tests.
+            minSdk = 37
             versionCode nightlyVersionCode
             versionName nightlyVersionName
             buildConfigField "String", "FUGUETI_VERSION", "\"${nightlyVersionName}\""
