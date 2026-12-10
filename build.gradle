@@ -356,8 +356,11 @@ android {
             manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
         }
 
-        lawnWithQuickstepNightly {
-            manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
+        // Fugueti: only exists while the nightly variant is enabled (see androidComponents below).
+        if (findProperty("fugueti.nightly") == "true") {
+            lawnWithQuickstepNightly {
+                manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
+            }
         }
 
         lawnWithQuickstepPlay {
@@ -390,6 +393,11 @@ android {
 }
 
 androidComponents {
+    // Fugueti: the nightly channel is paused on this line (Android 16); the published nightly came
+    // from 17-dev, now paused too. -Pfugueti.nightly=true brings the variant back.
+    beforeVariants(selector().withFlavor(new kotlin.Pair("channel", "nightly"))) { variant ->
+        variant.enable = findProperty("fugueti.nightly") == "true"
+    }
     onVariants(selector().all()) { variant ->
         def channel = variant.productFlavors.last().second
         variant.outputs.forEach { output ->

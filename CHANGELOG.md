@@ -1,5 +1,9 @@
 # Fugueti Launcher changelog
 
+## Unreleased
+
+* Android 17 work and the nightly app are paused; development continues on the Android 16 line.
+
 ## 16.0.7 (2026-12-07)
 
 * Any image from the gallery can be one app's icon: long-press the app > Customize > tap the

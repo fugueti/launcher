@@ -73,12 +73,13 @@ turn the permission on again.
 | Channel | Branch | Base | How it is published |
 |---|---|---|---|
 | **Stable** | `main` | Launcher3 from Android 16 | A version tag (`v16.0.x`) builds the signed APK as a [GitHub release](https://github.com/fugueti/launcher/releases/latest) |
-| **Nightly** | `17-dev` | Launcher3 from Android 17 | Every push to `17-dev` builds it, replacing the [`nightly` release](https://github.com/fugueti/launcher/releases/tag/nightly) |
+| **Nightly** (paused) | `17-dev` | Launcher3 from Android 17 | Paused since December 2026; the last build stays as the [`nightly` release](https://github.com/fugueti/launcher/releases/tag/nightly) |
 
 Stable releases are the version to use day to day: `main` only takes fixes for the Android 16
 line and nothing is published until a version is tagged.
 
-The nightly is the next major version, Fugueti on Launcher3 from Android 17. It is a separate app
+Work on Android 17 and the nightly is paused: development continues on the Android 16 line, and
+the nightly app gets no new builds for now. The nightly is the next major version, Fugueti on Launcher3 from Android 17. It is a separate app
 (`app.fugueti.launcher.nightly`, dark icon) that installs next to the stable one and updates
 itself from *Settings → About*. Nightlies have the newest changes and the newest bugs: make a
 backup first. Nightlies built from `main` before the move to `17-dev` do not update to it on
@@ -118,7 +119,7 @@ settings with a link to the download.
 
 Fugueti started from Lawnchair 16 (`16-dev`, Launcher3 from Android 16, compiled against API 37)
 and is now maintained independently. `main` holds the Android 16 line; the move to Launcher3 from
-Android 17 happens on `17-dev` and becomes the next stable version when it is ready.
+Android 17 happens on `17-dev` (paused) and becomes the next stable version when it is ready.
 
 ## Building
 
@@ -128,7 +129,7 @@ Requirements: JDK 21 or newer, Android SDK with `platforms;android-37.2` and `bu
 git clone https://github.com/fugueti/launcher
 cd launcher
 ./gradlew assembleLawnWithQuickstepGithubRelease    # release app
-./gradlew assembleLawnWithQuickstepNightlyRelease   # nightly app (app.fugueti.launcher.nightly)
+./gradlew assembleLawnWithQuickstepPlayRelease      # Google Play app (app.fugueti.launcher.play)
 ```
 
 The APKs land in `build/outputs/apk/lawnWithQuickstep<Channel>/release/`.

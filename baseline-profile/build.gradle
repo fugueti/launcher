@@ -30,6 +30,13 @@ android {
     }
 }
 
+// Fugueti: same filter as the app (see build.gradle), or the nightly variant has no target to resolve.
+androidComponents {
+    beforeVariants(selector().withFlavor(new kotlin.Pair("channel", "nightly"))) { variant ->
+        variant.enable = findProperty("fugueti.nightly") == "true"
+    }
+}
+
 // This is the configuration block for the Baseline Profile plugin.
 // You can specify to run the generators on a managed devices or connected devices.
 baselineProfile {
