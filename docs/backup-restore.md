@@ -113,6 +113,10 @@ Restore and that Fugueti's settings (e.g. a gesture) come back too.
 
 ## Pitfalls (all hit on 2026-11-27)
 
+- **Android 14 and older after a restore** (hit on 2026-12-10, `Fugueti_API_34`): the loader's
+  first-screen broadcast with archiving extras read `mInstallingPkgsCached`, which is only filled
+  on Android 15+, and crashed on every start. `LoaderTask` now skips those extras when it is null.
+  Run the restore test on an Android 14 emulator too, not only on the Pixel.
 - **Never replace or delete a database file the running launcher has open.** Its next write fails
   with `SQLITE_READONLY_DBMOVED` and the loader crashes. Stage as `restored.db`; move it in place
   only from the next process (the owner file keeps the restoring one from taking it), never from a

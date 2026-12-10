@@ -19,7 +19,6 @@ import app.lawnchair.preferences2.PreferenceManager2
 import com.android.launcher3.LauncherPrefs
 import java.io.File
 import java.io.InputStream
-import javax.xml.parsers.DocumentBuilderFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -100,7 +99,7 @@ object BackupStore {
     /** Puts every value of a SharedPreferences XML file into [editor]; false if unreadable. */
     fun putPrefsFromXml(editor: SharedPreferences.Editor, xmlFile: File): Boolean {
         val root = runCatching {
-            DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(xmlFile).documentElement
+            SafeXml.parse(xmlFile).documentElement
         }.getOrElse {
             Log.w(TAG, "Unreadable prefs backup", it)
             return false

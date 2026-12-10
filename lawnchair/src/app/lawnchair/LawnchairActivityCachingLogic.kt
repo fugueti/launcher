@@ -100,7 +100,7 @@ class LawnchairActivityCachingLogic @Inject constructor(
     ): String? = provider.getStateForApp(getApplicationInfo(item))
 
     override fun close() {
-        TODO("Not yet implemented")
+        // Fugueti: nothing to release. TODO() here would crash if the object is ever closed.
     }
 
     companion object {

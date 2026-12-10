@@ -23,15 +23,12 @@ import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.controls.TextPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
-import app.lawnchair.ui.preferences.data.liveinfo.liveInformationManager
-import app.lawnchair.ui.preferences.data.liveinfo.model.LiveInformation
 import app.lawnchair.ui.preferences.navigation.FeatureFlags
 import com.android.launcher3.settings.SettingsActivity
 import com.android.launcher3.settings.SettingsActivity.DEVELOPER_OPTIONS_KEY
 import com.android.launcher3.settings.SettingsActivity.EXTRA_FRAGMENT_HIGHLIGHT_KEY
 import com.android.systemui.shared.system.BlurUtils
 import com.patrykmichalik.opto.domain.Preference
-import kotlinx.coroutines.runBlocking
 
 /**
  * A screen to house unfinished preferences and debug flags
@@ -43,7 +40,6 @@ fun DebugMenuPreferences(
     val context = LocalContext.current
     val prefs = preferenceManager()
     val prefs2 = preferenceManager2()
-    val liveInfoManager = liveInformationManager()
     val flags = remember { prefs.debugFlags }
     val flags2 = remember { prefs2.debugFlags }
     val textFlags = remember { prefs2.textFlags }
@@ -87,23 +83,6 @@ fun DebugMenuPreferences(
                 ClickablePreference(
                     label = "Crash launcher",
                     onClick = { throw RuntimeException("User triggered crash") },
-                )
-                SwitchPreference(
-                    adapter = liveInfoManager.enabled.getAdapter(),
-                    label = "Enable live information",
-                )
-                TextPreference(
-                    adapter = liveInfoManager.endpoint.getAdapter(),
-                    label = "Live information endpoint",
-                )
-                ClickablePreference(
-                    label = "Reset live information",
-                    onClick = {
-                        runBlocking {
-                            liveInfoManager.liveInformation.set(LiveInformation())
-                            liveInfoManager.dismissedAnnouncementIds.set(emptySet())
-                        }
-                    },
                 )
             }
 

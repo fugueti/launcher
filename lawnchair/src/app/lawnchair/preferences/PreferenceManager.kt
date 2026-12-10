@@ -225,7 +225,7 @@ class PreferenceManager @Inject constructor(
     val forceIconMonochrome = BoolPref("pref_forceIconMonochrome", false)
 
     override fun close() {
-        TODO("Not yet implemented")
+        // Fugueti: nothing to release. TODO() here would crash if the object is ever closed.
     }
 
     private fun normalizeVibrationFeedbackLevel() {

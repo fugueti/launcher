@@ -10,13 +10,13 @@ import android.content.Context
 import android.content.Intent
 import android.os.Process
 import android.util.Log
+import app.fugueti.backup.SafeXml
 import app.fugueti.gestures.engine.GestureKind
 import app.lawnchair.gestures.config.GestureHandlerConfig
 import app.lawnchair.gestures.handlers.OpenAppTarget
 import app.lawnchair.preferences2.PreferenceManager2
 import com.android.launcher3.util.ComponentKey
 import java.io.File
-import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * Reads the home screen gestures of a Nova Launcher backup (`nova.xml`) and turns them into
@@ -53,7 +53,7 @@ object NovaGestureImporter {
     fun parse(novaXml: File): Map<GestureKind, GestureHandlerConfig> {
         val result = linkedMapOf<GestureKind, GestureHandlerConfig>()
         val root = runCatching {
-            DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(novaXml).documentElement
+            SafeXml.parse(novaXml).documentElement
         }.getOrElse {
             Log.w(TAG, "Unreadable nova.xml", it)
             return result

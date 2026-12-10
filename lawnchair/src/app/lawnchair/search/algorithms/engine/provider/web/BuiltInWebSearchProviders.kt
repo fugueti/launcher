@@ -214,11 +214,10 @@ object StartPageWebSearchProvider : WebSearchProvider {
      * The Retrofit service interface for StartPage suggestions.
      */
     private interface StartPageService {
-        @GET("suggestions")
+        @GET("osuggestions") // Fugueti: "suggestions" now returns 204 (empty) for apps
         suspend fun getSuggestions(
             @Query("q") query: String,
-            @Query("segment") segment: String = "startpage.lawnchair", // Identify our app
-            @Query("partner") partner: String = "lawnchair",
+            // Fugueti: no Lawnchair segment/partner tags.
             @Query("format") format: String = "opensearch",
         ): Response<String>
     }
@@ -293,11 +292,10 @@ object StartPageEUWebSearchProvider : WebSearchProvider {
     }
 
     private interface StartPageEUService {
-        @GET("suggestions")
+        @GET("osuggestions") // Fugueti: "suggestions" now returns 204 (empty) for apps
         suspend fun getSuggestions(
             @Query("q") query: String,
-            @Query("segment") segment: String = "startpage.lawnchair",
-            @Query("partner") partner: String = "lawnchair",
+            // Fugueti: no Lawnchair segment/partner tags.
             @Query("format") format: String = "opensearch",
         ): Response<String>
     }

@@ -7,6 +7,7 @@
 package app.fugueti.nova
 
 import android.content.Context
+import app.fugueti.backup.SafeXml
 import app.lawnchair.hotseat.DisabledHotseat
 import app.lawnchair.hotseat.LawnchairHotseat
 import app.lawnchair.preferences.PreferenceManager
@@ -14,7 +15,6 @@ import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
 import com.android.launcher3.InvariantDeviceProfile
 import java.io.File
-import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.math.roundToInt
 
 /**
@@ -94,7 +94,7 @@ object NovaSettingsImporter {
 
     fun parse(xmlFile: File): Settings {
         val root = runCatching {
-            DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(xmlFile).documentElement
+            SafeXml.parse(xmlFile).documentElement
         }.getOrNull() ?: return Settings()
         val values = mutableMapOf<String, String>()
         val children = root.childNodes

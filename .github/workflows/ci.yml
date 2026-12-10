@@ -1,7 +1,7 @@
 name: CI
 
 # Pull requests to main: unit tests. Nothing builds on push to main: Android 16 releases come
-# from version tags (release.yml). The nightly is built from 17-dev (nightly.yml on that branch).
+# from version tags (release.yml). The nightly came from 17-dev (nightly.yml there), now paused.
 
 on:
   pull_request:

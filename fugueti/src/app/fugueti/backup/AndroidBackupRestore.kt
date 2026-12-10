@@ -11,6 +11,7 @@ import android.app.AlertDialog
 import android.appwidget.AppWidgetHost
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import android.os.SystemClock
 import android.util.Log
 import app.lawnchair.util.restartLauncher
 import com.android.launcher3.InvariantDeviceProfile
@@ -21,7 +22,6 @@ import com.android.launcher3.provider.RestoreDbTask
 import com.android.launcher3.widget.LauncherWidgetHolder
 import java.io.File
 import java.lang.ref.WeakReference
-import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
 
 /**
@@ -116,10 +116,14 @@ object AndroidBackupRestore {
     }
 
     /** Moves a file or folder, replacing [to]. */
+    /** Paths [move] had to copy because rename failed. Logged by [applyIfAccepted]. */
+    private var copiedPaths = 0
+
     private fun move(from: File, to: File) {
         to.deleteRecursively()
         to.parentFile?.mkdirs()
         if (!from.renameTo(to)) {
+            copiedPaths++
             from.copyRecursively(to, overwrite = true)
             from.deleteRecursively()
         }
@@ -180,6 +184,10 @@ object AndroidBackupRestore {
     fun applyIfAccepted(context: Context) {
         val dir = dir(context)
         if (!File(dir, ACCEPTED).exists()) return
+        // It runs on the main thread before the launcher starts: log how long it takes, and
+        // whether rename fell back to copying (staging is on the same volume, so it should not).
+        val start = SystemClock.elapsedRealtime()
+        copiedPaths = 0
         try {
             val prefs = context.getSharedPreferences(LauncherFiles.SHARED_PREFERENCES_KEY, Context.MODE_PRIVATE)
             // Written by AppWidgetsRestoredReceiver after staging, into the live preferences.
@@ -208,7 +216,11 @@ object AndroidBackupRestore {
             context.getSharedPreferences(LauncherFiles.DEVICE_PREFERENCES_KEY, Context.MODE_PRIVATE).edit()
                 .putBoolean(RestoreDbTask.FIRST_LOAD_AFTER_RESTORE_KEY, true)
                 .commit()
-            Log.d(TAG, "Android restore applied")
+            Log.d(
+                TAG,
+                "Android restore applied in ${SystemClock.elapsedRealtime() - start} ms, " +
+                    "$copiedPaths path(s) copied instead of renamed",
+            )
         } catch (t: Throwable) {
             Log.e(TAG, "applying the Android restore failed", t)
         } finally {
@@ -220,7 +232,7 @@ object AndroidBackupRestore {
     private fun restoredDeviceType(xml: File): Int {
         if (!xml.exists()) return InvariantDeviceProfile.TYPE_PHONE
         return runCatching {
-            val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(xml)
+            val nodes = SafeXml.parse(xml)
                 .documentElement.getElementsByTagName("int")
             (0 until nodes.length).map { nodes.item(it) as Element }
                 .firstOrNull { it.getAttribute("name") == DeviceGridState.KEY_DEVICE_TYPE }

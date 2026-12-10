@@ -34,7 +34,7 @@ sealed class SmartspaceMode(
 }
 
 object LawnchairSmartspace : SmartspaceMode(
-    nameResourceId = R.string.smartspace_mode_lawnchair,
+    nameResourceId = R.string.fugueti_brand_name, // Fugueti: was "Lawnchair"
     layoutResourceId = R.layout.smartspace_container,
 ) {
     override fun toString() = "lawnchair"

@@ -407,8 +407,9 @@ class LawnchairLauncher : QuickstepLauncher() {
 
     fun createAppWidgetHolder(): LauncherWidgetHolder {
         val holder = LauncherWidgetHolder.newInstance(this)
+        // Fugueti: keep widgets whose id Android dropped (see Launcher.onAppWidgetRemoved).
         holder.setAppWidgetRemovedCallback { appWidgetId ->
-            workspace.removeWidget(appWidgetId)
+            onAppWidgetRemoved(appWidgetId)
         }
         return holder
     }

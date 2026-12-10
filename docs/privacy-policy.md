@@ -1,9 +1,12 @@
 # Fugueti privacy policy
 
-*Last updated: November 26, 2026. [Versão em português abaixo](#política-de-privacidade-do-fugueti).*
+*Last updated: December 10, 2026. [Versão em português abaixo](#política-de-privacidade-do-fugueti).*
 
 Fugueti is a home screen app (launcher) for Android. It is open source:
 [github.com/fugueti/launcher](https://github.com/fugueti/launcher).
+
+Fugueti is distributed on GitHub and on Google Play. This policy covers both; where they differ,
+it says so.
 
 ## Summary
 
@@ -19,8 +22,8 @@ Fugueti uses these permissions only on the device, to run launcher features:
   app drawer.
 - **App usage statistics** (optional, granted by you in Android settings): to suggest the apps
   you use most.
-- **Contacts** (optional, asked when you turn on contact results in the app drawer search): to
-  show matching contacts in search results.
+- **Contacts** (GitHub version only; optional, asked when you turn on contact results in the app
+  drawer search): to show matching contacts in search results.
 - **Notification access** (optional, granted by you in Android settings): only to show
   notification dots on app icons. Notification content is not stored or sent anywhere.
 - **Accessibility service** (optional, granted by you in Android settings): only to perform
@@ -37,16 +40,15 @@ Fugueti connects to the internet only for these features:
 - **Update check** (the GitHub version; can be turned off in *Settings → General → Updates*):
   asks the GitHub API for the latest Fugueti version and downloads it when you choose to install
   it. Versions from Google Play are updated by Google Play.
-- **About screen**: loads contributor photos and project activity from GitHub.
+- **About screen**: loads contributor photos from GitHub.
 - **App drawer search web suggestions** (when turned on): sends what you type to the search
   provider you choose (Google by default, or DuckDuckGo and others) to show suggestions.
 - **Google feed** (when turned on): the feed to the left of the home screen is provided by the
   Google app, under Google's own privacy policy.
-- **Live information** (off by default): downloads announcements from the Lawnchair project.
-- **Crash reports** (GitHub version): only when you tap *Upload crash log*, the crash log is
-  uploaded to katb.in so you can share the link. It contains technical data about the crash and
-  your device model and Android version. The Google Play version has no upload; Google Play
-  reports crashes to the developer under Google's privacy policy.
+- **Crash reports**: when the launcher crashes, its notification offers *Report a bug*, which
+  opens a bug report on GitHub in your browser with the crash log, your device model and Android
+  version filled in. Nothing is sent unless you submit it, and GitHub issues are public. Google
+  Play versions also report crashes to the developer under Google's privacy policy.
 
 These services receive your IP address as part of any internet connection and handle it under
 their own privacy policies.
@@ -64,10 +66,13 @@ Changes to this policy are published in this file. Questions: open an issue at
 
 # Política de privacidade do Fugueti
 
-*Atualizada em 26 de novembro de 2026.*
+*Atualizada em 10 de dezembro de 2026.*
 
 O Fugueti é um app de tela inicial (launcher) para Android, de código aberto:
 [github.com/fugueti/launcher](https://github.com/fugueti/launcher).
+
+O Fugueti é distribuído no GitHub e na Google Play. Esta política vale para os dois; onde eles
+diferem, ela diz.
 
 ## Resumo
 
@@ -82,8 +87,8 @@ O Fugueti usa estas permissões apenas no aparelho, para os recursos do launcher
 - **Apps instalados** (`QUERY_ALL_PACKAGES`): para mostrar seus apps na tela inicial e na gaveta.
 - **Estatísticas de uso de apps** (opcional, concedida por você nas configurações do Android):
   para sugerir os apps que você mais usa.
-- **Contatos** (opcional, pedida quando você liga os resultados de contatos na busca da gaveta):
-  para mostrar contatos nos resultados da busca.
+- **Contatos** (só na versão do GitHub; opcional, pedida quando você liga os resultados de
+  contatos na busca da gaveta): para mostrar contatos nos resultados da busca.
 - **Acesso a notificações** (opcional, concedido por você nas configurações do Android): apenas
   para mostrar as bolinhas de notificação nos ícones. O conteúdo das notificações não é guardado
   nem enviado.
@@ -101,16 +106,16 @@ O Fugueti só se conecta à internet para estes recursos:
 - **Verificação de atualizações** (versão do GitHub; pode ser desligada em *Configurações →
   Geral → Atualizações*): consulta a API do GitHub pela versão mais recente e baixa quando você
   escolhe instalar. A versão da Google Play é atualizada pela própria Google Play.
-- **Tela Sobre**: carrega fotos de colaboradores e atividade do projeto no GitHub.
+- **Tela Sobre**: carrega fotos de colaboradores do GitHub.
 - **Sugestões da web na busca da gaveta** (quando ligadas): envia o que você digita ao provedor
   de busca escolhido (Google por padrão, ou DuckDuckGo e outros) para mostrar sugestões.
 - **Feed do Google** (quando ligado): o feed à esquerda da tela inicial é fornecido pelo app do
   Google, sob a política de privacidade do Google.
-- **Informações ao vivo** (desligado por padrão): baixa avisos do projeto Lawnchair.
-- **Relatórios de erro** (versão do GitHub): apenas quando você toca em *Enviar log de erro*, o
-  log é enviado ao katb.in para você compartilhar o link. Ele contém dados técnicos do erro e o
-  modelo e a versão do Android do aparelho. A versão da Google Play não tem esse envio; a Google
-  Play informa os erros ao desenvolvedor, sob a política de privacidade do Google.
+- **Relatórios de erro**: quando o launcher trava, a notificação oferece *Relatar um bug*, que abre
+  no navegador um relatório de bug no GitHub com o log do erro, o modelo e a versão do Android do
+  aparelho já preenchidos. Nada é enviado se você não enviar o relatório, e as issues do GitHub
+  são públicas. A versão da Google Play também informa os erros ao desenvolvedor, sob a política
+  de privacidade do Google.
 
 Esses serviços recebem seu endereço IP, como em qualquer conexão com a internet, e o tratam
 conforme as próprias políticas de privacidade.

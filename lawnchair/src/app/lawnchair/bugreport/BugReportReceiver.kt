@@ -14,7 +14,7 @@ import android.graphics.drawable.Icon
 import android.net.Uri
 import android.widget.Toast
 import androidx.core.content.ContextCompat
-import app.lawnchair.ui.util.isPlayStoreFlavor
+import app.fugueti.about.SupportLinks
 import app.lawnchair.util.requireSystemService
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
@@ -25,8 +25,6 @@ class BugReportReceiver : BroadcastReceiver() {
         val report = intent.getParcelableExtra<BugReport>("report")!!
         when (intent.action) {
             COPY_ACTION -> copyReport(context, report)
-            UPLOAD_ACTION -> startUpload(context, report)
-            UPLOAD_COMPLETE_ACTION -> notify(context, report)
         }
     }
 
@@ -36,13 +34,6 @@ class BugReportReceiver : BroadcastReceiver() {
         Toast.makeText(context, R.string.copied_toast, Toast.LENGTH_LONG).show()
     }
 
-    private fun startUpload(context: Context, report: BugReport) {
-        notify(context, report, true)
-        context.startService(
-            Intent(context, UploaderService::class.java)
-                .putExtra("report", report),
-        )
-    }
 
     companion object {
         const val NOTIFICATION_CHANNEL_ID = "${BuildConfig.APPLICATION_ID}.BugReport"
@@ -52,8 +43,6 @@ class BugReportReceiver : BroadcastReceiver() {
         private const val GROUP_ID = 0
 
         private const val COPY_ACTION = "${BuildConfig.APPLICATION_ID}.bugreport.COPY"
-        private const val UPLOAD_ACTION = "${BuildConfig.APPLICATION_ID}.bugreport.UPLOAD"
-        const val UPLOAD_COMPLETE_ACTION = "${BuildConfig.APPLICATION_ID}.bugreport.UPLOAD_COMPLETE"
 
         fun notify(context: Context, report: BugReport, uploading: Boolean = false) {
             val manager: NotificationManager = context.requireSystemService()
@@ -144,29 +133,23 @@ class BugReportReceiver : BroadcastReceiver() {
                 builder.addAction(copyActionBuilder.build())
             }
 
-            if (uploading) {
-                builder.setOngoing(true)
-                builder.setProgress(0, 0, true)
-            } else if (report.link == null && UploaderUtils.IS_ALIVE_AVAILABLE && !isPlayStoreFlavor()) {
-                // Fugueti: no uploader on Google Play (Play collects crashes); Copy stays
-                val uploadIntent = Intent(UPLOAD_ACTION)
-                    .setPackage(BuildConfig.APPLICATION_ID)
-                    .putExtra("report", report)
-                val pendingUploadIntent = PendingIntent.getBroadcast(
-                    context,
-                    notificationId,
-                    uploadIntent,
-                    FLAG_UPDATE_CURRENT or FLAG_IMMUTABLE,
-                )
-                val uploadText = if (report.uploadError) R.string.action_upload_error else R.string.action_upload_crash_report
-                val uploadIcon = Icon.createWithResource(context, R.drawable.ic_upload)
-                val uploadActionBuilder = Notification.Action.Builder(
-                    uploadIcon,
-                    context.getString(uploadText),
-                    pendingUploadIntent,
-                )
-                builder.addAction(uploadActionBuilder.build())
-            }
+            // Fugueti: instead of uploading the log to katb.in (a public paste site), open a GitHub bug
+            // report with the version, device and log filled in. The user sees it before sending.
+            val reportIntent = Intent(Intent.ACTION_VIEW, Uri.parse(SupportLinks.crashIssueUrl(context, report)))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val pendingReportIntent = PendingIntent.getActivity(
+                context,
+                notificationId + 1,
+                reportIntent,
+                FLAG_UPDATE_CURRENT or FLAG_IMMUTABLE,
+            )
+            builder.addAction(
+                Notification.Action.Builder(
+                    Icon.createWithResource(context, R.drawable.ic_share),
+                    context.getString(R.string.fg_support_report_bug),
+                    pendingReportIntent,
+                ).build(),
+            )
 
             manager.notify(notificationId, builder.build())
             manager.notify(GROUP_ID, groupBuilder.build())

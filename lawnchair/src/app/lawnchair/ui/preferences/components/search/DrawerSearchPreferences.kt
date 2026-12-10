@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import app.fugueti.util.declaresPermission
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.lawnchair.preferences.PreferenceManager
@@ -183,18 +184,21 @@ private fun LocalSearchSettings(
             navController.navigate(SearchProviderPreference(SearchProviderId.WEB))
         },
     )
-    val peopleAdapter = prefs.searchResultPeople.getAdapter()
-    val peopleEnabled = rememberPermissionState(android.Manifest.permission.READ_CONTACTS).status.isGranted
-    TwoTargetSwitchPreference(
-        checked = peopleEnabled && peopleAdapter.state.value,
-        onCheckedChange = peopleAdapter::onChange,
-        switchEnabled = peopleEnabled,
-        label = stringResource(id = R.string.search_pref_result_people_title),
-        description = stringResource(id = R.string.search_pref_result_contacts_description),
-        onClick = {
-            navController.navigate(SearchProviderPreference(SearchProviderId.CONTACTS))
-        },
-    )
+    // Fugueti: the Play version has no contacts permission, so it has no People results.
+    if (remember { context.declaresPermission(android.Manifest.permission.READ_CONTACTS) }) {
+        val peopleAdapter = prefs.searchResultPeople.getAdapter()
+        val peopleEnabled = rememberPermissionState(android.Manifest.permission.READ_CONTACTS).status.isGranted
+        TwoTargetSwitchPreference(
+            checked = peopleEnabled && peopleAdapter.state.value,
+            onCheckedChange = peopleAdapter::onChange,
+            switchEnabled = peopleEnabled,
+            label = stringResource(id = R.string.search_pref_result_people_title),
+            description = stringResource(id = R.string.search_pref_result_contacts_description),
+            onClick = {
+                navController.navigate(SearchProviderPreference(SearchProviderId.CONTACTS))
+            },
+        )
+    }
     val filesAdapter = prefs.searchResultFilesToggle.getAdapter()
     val filesEnabled = remember { FileAccessManager.getInstance(context) }.hasAnyPermission.collectAsStateWithLifecycle().value
     TwoTargetSwitchPreference(

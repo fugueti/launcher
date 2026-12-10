@@ -29,13 +29,8 @@ class LawnchairBugReporter(private val context: Context) {
                 NotificationManager.IMPORTANCE_HIGH,
             ),
         )
-        notificationManager.createNotificationChannel(
-            NotificationChannel(
-                BugReportReceiver.STATUS_CHANNEL_ID,
-                context.getString(R.string.status_channel_name),
-                NotificationManager.IMPORTANCE_NONE,
-            ),
-        )
+        // Fugueti: the crash log uploader and its "Upload status" channel are gone.
+        notificationManager.deleteNotificationChannel(BugReportReceiver.STATUS_CHANNEL_ID)
 
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->

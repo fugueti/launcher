@@ -69,7 +69,7 @@ class DeviceProfileOverrides @Inject constructor(
 
     fun getTextFactors() = TextFactors(preferenceManager2)
     override fun close() {
-        TODO("Not yet implemented")
+        // Fugueti: nothing to release. TODO() here would crash if the object is ever closed.
     }
 
     data class DBGridInfo(

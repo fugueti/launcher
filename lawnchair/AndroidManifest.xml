@@ -21,8 +21,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Fugueti: FOREGROUND_SERVICE(_DATA_SYNC) removed with the crash log uploader. -->
     <uses-permission android:name="com.google.android.apps.nexuslauncher.permission.QSB" />
     <uses-permission android:name="com.kieronquinn.app.smartspacer.permission.ACCESS_SMARTSPACER"/>
     <uses-permission android:name="android.permission.READ_CONTACTS" />
@@ -177,17 +176,9 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="${applicationId}.bugreport.COPY" />
-                <action android:name="${applicationId}.bugreport.UPLOAD" />
-                <action android:name="${applicationId}.bugreport.UPLOAD_COMPLETE" />
             </intent-filter>
         </receiver>
 
-        <service
-            android:name="app.lawnchair.bugreport.UploaderService"
-            android:enabled="true"
-            android:exported="false"
-            android:process=":bugReport"
-            android:foregroundServiceType="dataSync" />
 
         <receiver
             android:name="app.lawnchair.smartspace.SmartspaceAppWidgetProvider"

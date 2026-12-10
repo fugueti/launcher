@@ -241,7 +241,10 @@ public class LoaderTask implements Runnable {
                 mContext.getContentResolver(),
                 "disable_launcher_broadcast_installed_apps",
                 /* default */ 0);
+        // Fugueti: archiving and mInstallingPkgsCached exist only on Android 15+. Below that the
+        // map is null, and a restore crashed the loader on every start.
         boolean shouldAttachArchivingExtras = mIsRestoreFromBackup
+                && mInstallingPkgsCached != null
                 && disableArchivingLauncherBroadcast == 0
                 && Flags.enableFirstScreenBroadcastArchivingExtras();
         if (shouldAttachArchivingExtras) {

@@ -1,3 +1,9 @@
+/*
+ * Fugueti Launcher, an Android launcher based on Lawnchair.
+ * Copyright (C) 2026 Fugueti Launcher contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 package app.fugueti.icons
 
 import android.content.Context
@@ -13,6 +19,7 @@ import android.graphics.drawable.InsetDrawable
 import android.net.Uri
 import android.os.Build
 import android.util.Log
+import android.util.LruCache
 import androidx.annotation.WorkerThread
 import app.lawnchair.icons.picker.IconPickerItem
 import app.lawnchair.icons.picker.IconType
@@ -39,6 +46,9 @@ object CustomIconImages {
     private const val SIZE = 256
     private const val VISIBLE_INSET = 0.15f
 
+    /** Decoded files. The drawables are new each load; this only skips decodeFile. */
+    private val bitmaps = LruCache<String, Bitmap>(32)
+
     fun dir(context: Context) = File(context.filesDir, DIR)
 
     fun isCustomImage(packPackageName: String?) = packPackageName == PACK
@@ -47,24 +57,37 @@ object CustomIconImages {
 
     /** Copies [uri] as a square PNG; returns the file name, or null when it cannot be read. */
     @WorkerThread
-    fun save(context: Context, uri: Uri): String? = try {
-        val decoded = decode(context, uri) ?: error("undecodable")
-        val side = min(decoded.width, decoded.height)
-        val square = Bitmap.createBitmap(
-            decoded,
-            (decoded.width - side) / 2,
-            (decoded.height - side) / 2,
-            side,
-            side,
-        )
-        val scaled = if (side > SIZE) Bitmap.createScaledBitmap(square, SIZE, SIZE, true) else square
-        val name = "${UUID.randomUUID()}.png"
-        val dir = dir(context).apply { mkdirs() }
-        File(dir, name).outputStream().use { scaled.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        name
-    } catch (t: Throwable) {
-        Log.w(TAG, "Could not use $uri as an icon", t)
-        null
+    fun save(context: Context, uri: Uri): String? {
+        var decoded: Bitmap? = null
+        var square: Bitmap? = null
+        var scaled: Bitmap? = null
+        return try {
+            val decodedBitmap = decode(context, uri) ?: error("undecodable")
+            decoded = decodedBitmap
+            val side = min(decodedBitmap.width, decodedBitmap.height)
+            val squareBitmap = Bitmap.createBitmap(
+                decodedBitmap,
+                (decodedBitmap.width - side) / 2,
+                (decodedBitmap.height - side) / 2,
+                side,
+                side,
+            )
+            square = squareBitmap
+            val scaledBitmap = if (side > SIZE) Bitmap.createScaledBitmap(squareBitmap, SIZE, SIZE, true) else squareBitmap
+            scaled = scaledBitmap
+            val name = "${UUID.randomUUID()}.png"
+            val dir = dir(context).apply { mkdirs() }
+            File(dir, name).outputStream().use { scaledBitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            name
+        } catch (t: Throwable) {
+            Log.w(TAG, "Could not use $uri as an icon", t)
+            null
+        } finally {
+            // createBitmap and createScaledBitmap may return the source. Recycle each once.
+            recycleIfDistinct(scaled, square)
+            recycleIfDistinct(square, decoded)
+            decoded?.let { if (!it.isRecycled) it.recycle() }
+        }
     }
 
     private fun decode(context: Context, uri: Uri): Bitmap? {
@@ -93,9 +116,7 @@ object CustomIconImages {
 
     /** The saved image, or null (missing after a partial restore, unreadable): the app's own icon is used. */
     fun load(context: Context, fileName: String): Drawable? {
-        val file = file(context, fileName) ?: return null
-        if (!file.isFile) return null
-        val bitmap = BitmapFactory.decodeFile(file.path) ?: return null
+        val bitmap = cachedBitmap(context, fileName) ?: return null
         // Adaptive, so the image fills the icon shape (like Nova) instead of shrinking inside the
         // white circle legacy icons get. The visible part of an adaptive icon is its middle 72 of
         // 108 dp: inset slightly less than that so the edges never show.
@@ -105,11 +126,28 @@ object CustomIconImages {
 
     fun delete(context: Context, item: IconPickerItem?) {
         if (item == null || !isCustomImage(item.packPackageName)) return
+        bitmaps.remove(item.drawableName)
         file(context, item.drawableName)?.delete()
     }
 
     fun deleteAll(context: Context) {
+        bitmaps.evictAll()
         dir(context).listFiles()?.forEach { it.delete() }
+    }
+
+    private fun cachedBitmap(context: Context, fileName: String): Bitmap? {
+        val cached = bitmaps.get(fileName)
+        if (cached != null && !cached.isRecycled) return cached
+        val file = file(context, fileName) ?: return null
+        if (!file.isFile) return null
+        val decoded = BitmapFactory.decodeFile(file.path) ?: return null
+        bitmaps.put(fileName, decoded)
+        return decoded
+    }
+
+    /** Recycles [bitmap] when it is a copy, not [keep]. A shared bitmap stays for the later recycle. */
+    private fun recycleIfDistinct(bitmap: Bitmap?, keep: Bitmap?) {
+        if (bitmap != null && bitmap !== keep && !bitmap.isRecycled) bitmap.recycle()
     }
 
     /** Only plain names inside [dir]: a restored database must not point anywhere else. */

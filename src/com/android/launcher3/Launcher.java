@@ -465,8 +465,8 @@ public class Launcher extends StatefulActivity<LauncherState>
 
         mAppWidgetManager = new WidgetManagerHelper(this);
         mAppWidgetHolder = LauncherWidgetHolder.newInstance(this);
-        mAppWidgetHolder.setAppWidgetRemovedCallback(
-                appWidgetId -> getWorkspace().removeWidget(appWidgetId));
+        // Fugueti: keep widgets whose id Android dropped (see onAppWidgetRemoved).
+        mAppWidgetHolder.setAppWidgetRemovedCallback(this::onAppWidgetRemoved);
 
         setupViews();
         updateDisallowBack();
@@ -2285,6 +2285,34 @@ public class Launcher extends StatefulActivity<LauncherState>
             }
         }
         workspace.requestLayout();
+    }
+
+    /**
+     * Fugueti: Android drops a widget id when it restores another package, including another
+     * Fugueti app.
+     * The widget's own app is usually still installed. Keep the home screen item and bind a new
+     * id. Remove the item only when that app is gone, or when the item was already taken off
+     * the screen.
+     */
+    public void onAppWidgetRemoved(int appWidgetId) {
+        LauncherAppWidgetHostView view = getWorkspace().getWidgetForAppWidgetId(appWidgetId);
+        if (!(view != null && view.getTag() instanceof LauncherAppWidgetInfo info)) {
+            return;
+        }
+        LauncherAppWidgetProviderInfo provider = info.providerName == null
+                ? null
+                : mAppWidgetManager.findProvider(info.providerName, info.user);
+        if (provider == null) {
+            getWorkspace().removeWidget(appWidgetId);
+            return;
+        }
+        FileLog.w(TAG, "Widget id " + appWidgetId + " of " + info.providerName
+                + " was dropped; binding a new id");
+        info.restoreStatus = LauncherAppWidgetInfo.FLAG_ID_NOT_VALID;
+        getModelWriter().updateItemInDatabase(info);
+        removeItem(view, info, false /* deleteFromDb */,
+                "widget id dropped while its app is still installed");
+        bindAppWidget(info);
     }
 
     /**

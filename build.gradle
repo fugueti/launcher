@@ -145,7 +145,7 @@ final def releaseName = "Beta 1"
 // BASE.MINOR.PATCH, where BASE is the Android version Launcher3 comes from (16, 17…).
 // versionCode = major * 1_000_000 + minor * 10_000 + patch * 100 (last two digits free for rebuilds).
 // On main this is the next release; a release bumps it and is tagged v<version>.
-final def fuguetiVersion = "16.0.7"
+final def fuguetiVersion = "16.0.8"
 final def fuguetiVersionParts = fuguetiVersion.tokenize('.').collect { it as int }
 final def fuguetiVersionCode = fuguetiVersionParts[0] * 1_000_000 + fuguetiVersionParts[1] * 10_000 + fuguetiVersionParts[2] * 100
 final def fuguetiGithubRepo = findProperty("fugueti.githubRepo") ?: "fugueti/launcher"
@@ -330,8 +330,8 @@ android {
 
         lawn {
             // Fugueti: fugueti/src and fugueti/res hold the gesture engine and its UI
-            java.srcDirs = ['src_flags', 'src_shortcuts_overrides', 'lawnchair/src', 'tests/shared', 'fugueti/src']
-            kotlin.directories.addAll('src_flags', 'src_shortcuts_overrides', 'lawnchair/src', 'tests/shared', 'fugueti/src')
+            java.srcDirs = ['lawnchair/src', 'tests/shared', 'fugueti/src']
+            kotlin.directories.addAll('lawnchair/src', 'tests/shared', 'fugueti/src')
             aidl.srcDirs = ['lawnchair/aidl']
             res.srcDirs = ['lawnchair/res', 'platform_frameworks_libs_systemui/animationlib/res', 'fugueti/res']
             manifest.srcFile "lawnchair/AndroidManifest.xml"
@@ -344,20 +344,23 @@ android {
         }
 
         github {
-            manifest.srcFile "github/AndroidManifest.xml"
+            manifest.srcFile "flavors/github/AndroidManifest.xml"
         }
 
         nightly {
-            manifest.srcFile "nightly/AndroidManifest.xml"
-            res.srcDirs = ["nightly/res"]
+            manifest.srcFile "flavors/nightly/AndroidManifest.xml"
+            res.srcDirs = ["flavors/nightly/res"]
         }
 
         lawnWithQuickstepGithub {
             manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
         }
 
-        lawnWithQuickstepNightly {
-            manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
+        // Fugueti: only exists while the nightly variant is enabled (see androidComponents below).
+        if (findProperty("fugueti.nightly") == "true") {
+            lawnWithQuickstepNightly {
+                manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
+            }
         }
 
         lawnWithQuickstepPlay {
@@ -367,7 +370,7 @@ android {
         // Fugueti: the full variant's manifest has the highest merge priority, so its
         // tools:node="remove" also reaches lawnchair/AndroidManifest.xml (the "lawn" flavor's).
         lawnWithQuickstepPlayRelease {
-            manifest.srcFile "play/AndroidManifest.xml"
+            manifest.srcFile "flavors/play/AndroidManifest.xml"
         }
 
         // Fugueti tests
@@ -381,15 +384,20 @@ android {
         }
 
         withQuickstep {
-            res.srcDirs = ['quickstep/res', 'quickstep/recents_ui_overrides/res']
-            java.srcDirs = ['quickstep/src', 'quickstep/dagger', 'quickstep/recents_ui_overrides/src', 'quickstep/src_protolog']
-            kotlin.directories.addAll('quickstep/src', 'quickstep/dagger', 'quickstep/recents_ui_overrides/src', 'quickstep/src_protolog')
+            res.srcDirs = ['quickstep/res']
+            java.srcDirs = ['quickstep/src', 'quickstep/dagger', 'quickstep/src_protolog']
+            kotlin.directories.addAll('quickstep/src', 'quickstep/dagger', 'quickstep/src_protolog')
             manifest.srcFile "quickstep/AndroidManifest.xml"
         }
     }
 }
 
 androidComponents {
+    // Fugueti: the nightly channel is paused on this line (Android 16); the published nightly came
+    // from 17-dev, now paused too. -Pfugueti.nightly=true brings the variant back.
+    beforeVariants(selector().withFlavor(new kotlin.Pair("channel", "nightly"))) { variant ->
+        variant.enable = findProperty("fugueti.nightly") == "true"
+    }
     onVariants(selector().all()) { variant ->
         def channel = variant.productFlavors.last().second
         variant.outputs.forEach { output ->

@@ -1,5 +1,33 @@
 # Fugueti Launcher changelog
 
+## 16.0.8 (2026-12-10)
+
+* Faster home screen start: the gesture settings come from memory instead of 15 disk reads while
+  the home screen opens, and the first gesture no longer waits for its action to load.
+* Smoother home screen gestures: a swipe no longer creates new objects on every finger move,
+  and custom icon images are decoded once instead of on every icon load.
+* Updates from GitHub no longer fail when the download server does not send the file size.
+* Restoring a backup or importing from Nova refuses an XML file with a DTD instead of parsing it.
+* The search bar style, app suggestion and At a Glance options named "Lawnchair" are now named
+  "Fugueti".
+* The Live information option is gone: it downloaded announcements and default settings from
+  Lawnchair's server. Startpage searches and suggestions no longer carry Lawnchair's partner tag.
+* Startpage web suggestions in the app drawer search work again: Startpage had stopped answering
+  the address the launcher asked.
+* The Google Play version no longer asks for access to contacts, so its app drawer search has no
+  People results. The GitHub version keeps them.
+* The crash notification's *Upload crash log* is replaced by *Report a bug*: it opens a GitHub
+  bug report with the log and device filled in, instead of uploading the log to the public paste
+  site katb.in. The GitHub version no longer needs the foreground service permission.
+* Settings > About no longer contacts Lawnchair's GitHub to mark its team as active.
+* Android 17 work and the nightly app are paused; development continues on the Android 16 line.
+* Restoring an Android backup on Android 14 or older no longer crashes the home screen on
+  every start.
+* Installing or restoring another Fugueti app no longer removes widgets from the home screen
+  of the one in use. Android drops the widget ids during that restore. Fugueti keeps each
+  widget whose app is still installed and binds a new id. A widget is removed only when its
+  app is gone.
+
 ## 16.0.7 (2026-12-07)
 
 * Any image from the gallery can be one app's icon: long-press the app > Customize > tap the

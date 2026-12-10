@@ -40,7 +40,8 @@ object SystemPredictor : PredictionMode(R.string.prediction_mode_system) {
     }
 }
 
-object LawnchairPredictor : PredictionMode(R.string.prediction_mode_lawnchair) {
+// Fugueti: shown as "Fugueti" instead of "Lawnchair".
+object LawnchairPredictor : PredictionMode(R.string.fugueti_brand_name) {
 
     override fun toString() = "lawnchair"
 

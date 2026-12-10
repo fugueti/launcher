@@ -1,3 +1,9 @@
+/*
+ * Fugueti Launcher, an Android launcher based on Lawnchair.
+ * Copyright (C) 2026 Fugueti Launcher contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 package app.fugueti.home
 
 import android.app.prediction.AppTarget

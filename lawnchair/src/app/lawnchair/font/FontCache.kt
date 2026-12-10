@@ -182,7 +182,7 @@ class FontCache @Inject constructor(
     }
 
     override fun close() {
-        TODO("Not yet implemented")
+        // Fugueti: nothing to release. TODO() here would crash if the object is ever closed.
     }
 
     class Family(val displayName: String, val variants: Map<String, Font>) {

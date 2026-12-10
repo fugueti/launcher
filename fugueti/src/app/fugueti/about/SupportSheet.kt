@@ -63,6 +63,25 @@ object SupportLinks {
         },
     )
 
+    /**
+     * Longest crash issue link. Signed out, GitHub sends the link through its login page, which
+     * fails (HTTP 500) once the link passes about 5,000 characters.
+     */
+    private const val MAX_CRASH_URL = 4000
+
+    /** Bug report link for a crash notification: device fields, the exception and its log. */
+    fun crashIssueUrl(context: Context, report: app.lawnchair.bugreport.BugReport): String {
+        val fields = deviceFields(context) + ("description" to "The launcher crashed: ${report.description.take(300)}")
+        fun url(log: String) = newIssueUrl(BuildConfig.GITHUB_REPO, IssueKind.BUG, fields + ("logs" to log))
+        var keep = report.contents.length
+        var result = url(report.contents)
+        while (result.length > MAX_CRASH_URL && keep > 0) {
+            keep = keep * 3 / 4
+            result = url(report.contents.take(keep) + "\n… (cut; attach the full log with Share)")
+        }
+        return result
+    }
+
     fun open(context: Context, kind: IssueKind) {
         val fields = deviceFields(context).let { if (kind == IssueKind.FEATURE) it.filterKeys { k -> k == "version" } else it }
         FuguetiAbout.openUrl(context, newIssueUrl(BuildConfig.GITHUB_REPO, kind, fields))

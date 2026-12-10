@@ -31,7 +31,7 @@ sealed class HotseatMode(
 }
 
 object LawnchairHotseat : HotseatMode(
-    nameResourceId = R.string.hotseat_mode_lawnchair,
+    nameResourceId = R.string.fugueti_brand_name, // Fugueti: was "Lawnchair"
     layoutResourceId = R.layout.search_container_hotseat,
 ) {
     override fun toString() = "lawnchair"

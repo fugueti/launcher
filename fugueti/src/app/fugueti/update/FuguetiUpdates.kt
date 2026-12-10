@@ -58,6 +58,9 @@ object FuguetiUpdates {
     private const val KEY_LAST_NOTIFIED = "last_notified"
     private const val KEY_PERMISSION_ASKED = "notification_permission_asked"
 
+    /** Request code of the notification permission. Unique among Fugueti's own requests. */
+    private const val REQUEST_NOTIFICATION_PERMISSION = 0x46_55
+
     const val ACTION_CHECK = "app.fugueti.update.CHECK"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -196,7 +199,7 @@ object FuguetiUpdates {
         val state = state(activity)
         if (state.getBoolean(KEY_PERMISSION_ASKED, false)) return
         state.edit { putBoolean(KEY_PERMISSION_ASKED, true) }
-        activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
+        activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATION_PERMISSION)
     }
 
     private fun state(context: Context) = context.getSharedPreferences(STATE_PREFS, Context.MODE_PRIVATE)
