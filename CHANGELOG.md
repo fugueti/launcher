@@ -4,6 +4,9 @@
 
 * Faster home screen start: the gesture settings come from memory instead of 15 disk reads while
   the home screen opens, and the first gesture no longer waits for its action to load.
+* Updates from GitHub no longer fail when the download server does not send the file size.
+* Restoring a backup or importing from Nova refuses an XML file with a DTD instead of parsing it.
+* Settings > About no longer contacts Lawnchair's GitHub to mark its team as active.
 * Android 17 work and the nightly app are paused; development continues on the Android 16 line.
 
 ## 16.0.7 (2026-12-07)

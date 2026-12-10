@@ -28,7 +28,6 @@ import java.io.FileOutputStream
 import java.net.URISyntaxException
 import java.util.UUID
 import java.util.zip.ZipInputStream
-import javax.xml.parsers.DocumentBuilderFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -229,7 +228,7 @@ class NovaBackupConverter(
     }
 
     private fun parseNovaConfig(xmlFile: File): NovaConfig {
-        val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(xmlFile)
+        val doc = app.fugueti.backup.SafeXml.parse(xmlFile) // Fugueti: refuses a DTD
         val root = doc.documentElement
         var columns: Int? = null
         var rows: Int? = null

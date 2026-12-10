@@ -127,11 +127,9 @@ class NightlyBuildsRepository(
             val apkFilePath = apkDirPath.resolve("Lawnchair-update.apk").apply { deleteIfExists() }
 
             val responseBody = api.downloadFile(url)
+            // Fugueti: a response without Content-Length (-1) still has a readable body; the length
+            // only drives the progress bar, and the SHA-256 below checks the file.
             val totalBytes = responseBody.contentLength().toFloat()
-            if (totalBytes <= 0) {
-                Log.w(TAG, "Content length is invalid: $totalBytes")
-                return null
-            }
 
             val messageDigest = java.security.MessageDigest.getInstance("SHA-256")
 
@@ -144,7 +142,7 @@ class NightlyBuildsRepository(
                         output.write(buffer, 0, bytesRead)
                         messageDigest.update(buffer, 0, bytesRead)
                         bytesDownloaded += bytesRead
-                        onProgress(bytesDownloaded / totalBytes)
+                        if (totalBytes > 0) onProgress(bytesDownloaded / totalBytes)
                     }
                 }
             }

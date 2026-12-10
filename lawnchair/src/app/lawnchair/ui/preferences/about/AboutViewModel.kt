@@ -8,7 +8,6 @@ import app.lawnchair.preferences.PreferenceManager
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
 import java.io.File
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -48,14 +47,8 @@ class AboutViewModel(
             )
         }
 
-        viewModelScope.launch(Dispatchers.Default) {
-            val activeContributors = fetchActiveContributors()
-            val updatedCoreTeam = uiState.value.coreTeam.map { member ->
-                val status = if (member.githubUsername != null && activeContributors.contains(member.githubUsername.lowercase())) ContributorStatus.Active else ContributorStatus.Idle
-                member.copy(status = status)
-            }
-            uiState.update { it.copy(coreTeam = updatedCoreTeam) }
-        }
+        // Fugueti: no request to Lawnchair's GitHub events for the team's active status; the
+        // team rows stay idle.
 
         // Fugueti: release and nightly apps both check, when the user left the updater on.
         if (FuguetiUpdates.isEnabled(application)) {
@@ -80,14 +73,6 @@ class AboutViewModel(
 
     fun resetToDownloaded(file: File) {
         nightlyBuildsRepository.resetToDownloaded(file)
-    }
-
-    private suspend fun fetchActiveContributors(): Set<String> {
-        return runCatching {
-            nightlyBuildsRepository.api.getRepositoryEvents("LawnchairLauncher", "lawnchair")
-                .map { it.actor.login.lowercase() }
-                .toSet()
-        }.getOrDefault(emptySet())
     }
 
     companion object {

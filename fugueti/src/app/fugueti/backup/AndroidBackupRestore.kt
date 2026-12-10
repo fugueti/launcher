@@ -21,7 +21,6 @@ import com.android.launcher3.provider.RestoreDbTask
 import com.android.launcher3.widget.LauncherWidgetHolder
 import java.io.File
 import java.lang.ref.WeakReference
-import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
 
 /**
@@ -220,7 +219,7 @@ object AndroidBackupRestore {
     private fun restoredDeviceType(xml: File): Int {
         if (!xml.exists()) return InvariantDeviceProfile.TYPE_PHONE
         return runCatching {
-            val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(xml)
+            val nodes = SafeXml.parse(xml)
                 .documentElement.getElementsByTagName("int")
             (0 until nodes.length).map { nodes.item(it) as Element }
                 .firstOrNull { it.getAttribute("name") == DeviceGridState.KEY_DEVICE_TYPE }
