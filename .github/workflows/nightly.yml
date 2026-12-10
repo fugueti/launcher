@@ -4,10 +4,12 @@ name: Nightly
 # "nightly" release, which the in-app updater of app.fugueti.launcher.nightly reads.
 # Needs repository secrets: KEYSTORE_BASE64 (base64 of the .jks), STORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD.
 
+# Paused on 2026-12-10 along with 17-dev (see docs/android17.md): no push trigger, so pushes to
+# 17-dev no longer replace the "nightly" release. To resume, restore the push trigger below:
+#   push:
+#     branches: [17-dev]
+#     paths-ignore: ['**.md', 'docs/**', 'art/**', 'LICENSE.txt', 'COPYING']
 on:
-  push:
-    branches: [17-dev]
-    paths-ignore: ['**.md', 'docs/**', 'art/**', 'LICENSE.txt', 'COPYING']
   workflow_dispatch:
 
 concurrency:

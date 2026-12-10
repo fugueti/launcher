@@ -4,6 +4,17 @@ Working notes for the upgrade. `main` stays on the Android 16 base (16.x release
 this branch takes the Android 17 work and is merged into `main` when it is stable (17.0.0).
 Merge `main` into `17-dev` regularly so Fugueti changes keep flowing in.
 
+## Paused (2026-12-10)
+
+Development on `17-dev` is paused; work continues on the Android 16 line (`main`). The branch is
+kept as it is at the last commit, with nothing deleted. The nightly workflow no longer runs on push
+(`workflow_dispatch` only), so the published `nightly` release stays at its last build and
+installs of `app.fugueti.launcher.nightly` get no new updates.
+
+To resume: merge `main` into `17-dev` (16.0.7 and later), restore the push trigger in
+`.github/workflows/nightly.yml`, and reread the status and plan below; they describe the state at
+the pause, not a current one.
+
 ## Status (2026-11-21)
 
 | Step | State |
