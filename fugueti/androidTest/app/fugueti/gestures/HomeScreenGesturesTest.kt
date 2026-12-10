@@ -64,7 +64,7 @@ class HomeScreenGesturesTest {
         val deadline = SystemClock.uptimeMillis() + 15_000
         var started = false
         while (l == null && SystemClock.uptimeMillis() < deadline) {
-            l = Launcher.ACTIVITY_TRACKER.getCreatedActivity()
+            l = Launcher.ACTIVITY_TRACKER.getCreatedContext()
             if (l == null && !started) {
                 // After the instrumentation restarts the process the home activity must be recreated.
                 context.startActivity(
