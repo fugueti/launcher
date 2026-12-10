@@ -22,7 +22,7 @@ O emulador não entra nesta decisão. O que pode sair do git é o que não entra
 
 ## O que já está feito
 
-Nenhum passo da ordem sugerida foi aplicado. Este arquivo é só o plano.
+Os passos 1, 2, 3 e 5 já estão em `main`: o variant Nightly fica pausado, as árvores que nenhum source set compilava saíram do git, a subida do GestureController lê o cache das preferências, e o download segue quando falta Content-Length. Este commit aplica o passo 4. O MOVE do gesto reutiliza o sample e guarda o histórico em primitivos, e o ícone customizado fica em cache.
 
 A única edição de código fora do plano está num commit separado: `HomeScreenGesturesTest` chamava `Launcher.ACTIVITY_TRACKER.getCreatedActivity()`, método que não existe. A chamada passou a `getCreatedContext()`, que é o que o tracker expõe e o que o app já usa. Sem isso a suíte instrumentada não compila. Reverter esse commit devolve a chamada antiga e não mexe neste plano. Reverter o commit deste arquivo tira o plano e não mexe no teste.
 

@@ -44,7 +44,7 @@ class GestureRecognizer(var config: RecognizerConfig) {
     private var lastX = 0f
     private var lastY = 0f
     private var movedBeyondSlop = false
-    private val history = ArrayDeque<Triple<Long, Float, Float>>()
+    private val history = FingerHistory()
 
     // First tap of a potential double tap.
     private var firstTapX = 0f
@@ -59,9 +59,21 @@ class GestureRecognizer(var config: RecognizerConfig) {
     private var startCy = 0f
     private var lastAngle = 0f
     private var accumulatedAngle = 0f
-    private var lastScores = TwoFingerScores.ZERO
+    private var scoreSwipe = 0f
+    private var scorePinch = 0f
+    private var scoreRotate = 0f
+    private var scoreTranslationY = 0f
+    private var scoreSpanRatio = 1f
+    private var scoreRotation = 0f
 
-    private var lastSample: TouchSample? = null
+    // Previous sample, copied so a reused TouchSample from the adapter still compares by value.
+    private var seenSample = false
+    private var seenAction = TouchAction.DOWN
+    private var seenTime = 0L
+    private var seenCount = 0
+    private var seenIds = IntArray(8)
+    private var seenXs = FloatArray(8)
+    private var seenYs = FloatArray(8)
 
     /** Scores of the three two finger candidates, each normalized so that 1.0 is the threshold. */
     data class TwoFingerScores(
@@ -85,8 +97,8 @@ class GestureRecognizer(var config: RecognizerConfig) {
         idA = -1
         idB = -1
         accumulatedAngle = 0f
-        lastScores = TwoFingerScores.ZERO
-        lastSample = null
+        clearScores()
+        seenSample = false
     }
 
     /**
@@ -95,8 +107,8 @@ class GestureRecognizer(var config: RecognizerConfig) {
      * the touch controller forward events from both the intercept and the touch callbacks.
      */
     fun onTouch(sample: TouchSample): GestureKind? {
-        if (sample == lastSample) return null
-        lastSample = sample
+        if (sameAsPrevious(sample)) return null
+        remember(sample)
         return when (sample.action) {
             TouchAction.DOWN -> onDown(sample)
 
@@ -136,12 +148,19 @@ class GestureRecognizer(var config: RecognizerConfig) {
     fun isWaitingForSecondTap(timeMs: Long): Boolean = phase == Phase.WAIT_SECOND_TAP && timeMs - firstTapUpTime <= config.doubleTapTimeoutMs
 
     /** Last computed two finger scores, exposed for the gesture test screen and for tests. */
-    fun twoFingerScores(): TwoFingerScores = lastScores
+    fun twoFingerScores(): TwoFingerScores = TwoFingerScores(
+        swipe = scoreSwipe,
+        pinch = scorePinch,
+        rotate = scoreRotate,
+        translationY = scoreTranslationY,
+        spanRatio = scoreSpanRatio,
+        rotation = scoreRotation,
+    )
 
     // region one finger
 
     private fun onDown(s: TouchSample): GestureKind? {
-        val p = s.pointers.first()
+        val p = s.pointers[0]
         val isSecondTap = phase == Phase.WAIT_SECOND_TAP &&
             s.timeMs - firstTapUpTime <= config.doubleTapTimeoutMs &&
             hypot(p.x - firstTapX, p.y - firstTapY) <= config.doubleTapSlop
@@ -159,18 +178,18 @@ class GestureRecognizer(var config: RecognizerConfig) {
         downTime = time
         movedBeyondSlop = false
         history.clear()
-        history.addLast(Triple(time, p.x, p.y))
+        history.add(time, p.x, p.y)
         idA = -1
         idB = -1
-        lastScores = TwoFingerScores.ZERO
+        clearScores()
     }
 
     private fun trackFinger(s: TouchSample) {
-        val p = s.pointers.first()
+        val p = s.pointers[0]
         lastX = p.x
         lastY = p.y
-        history.addLast(Triple(s.timeMs, p.x, p.y))
-        while (history.size > 2 && s.timeMs - history.first().first > config.velocityWindowMs * 2) {
+        history.add(s.timeMs, p.x, p.y)
+        while (history.count() > 2 && s.timeMs - history.firstTime() > config.velocityWindowMs * 2) {
             history.removeFirst()
         }
         if (hypot(lastX - downX, lastY - downY) > config.touchSlop) movedBeyondSlop = true
@@ -277,17 +296,28 @@ class GestureRecognizer(var config: RecognizerConfig) {
 
     /** Velocity in px/s over the last [RecognizerConfig.velocityWindowMs] of the touch. */
     private fun releaseVelocity(): Pair<Float, Float> {
-        val last = history.lastOrNull() ?: return 0f to 0f
-        val first = history.firstOrNull { last.first - it.first <= config.velocityWindowMs }
-            ?.takeIf { it !== last }
-            ?: history.first()
-        val dt = (last.first - first.first).toFloat()
+        val n = history.count()
+        if (n == 0) return 0f to 0f
+        val lastT = history.lastTime()
+        val lastPx = history.lastX()
+        val lastPy = history.lastY()
+        // Oldest sample still inside the window. If that sample is the last one, use the
+        // oldest retained sample, which is what the previous deque did.
+        var chosen = 0
+        for (i in 0 until n) {
+            if (lastT - history.timeAt(i) <= config.velocityWindowMs) {
+                chosen = if (i == n - 1) 0 else i
+                break
+            }
+        }
+        val firstT = history.timeAt(chosen)
+        val dt = (lastT - firstT).toFloat()
         if (dt <= 0f) {
             // Every sample has the same timestamp: treat it as an instant flick.
-            val total = (last.first - downTime).toFloat().coerceAtLeast(1f)
-            return (last.second - downX) / total * 1000f to (last.third - downY) / total * 1000f
+            val total = (lastT - downTime).toFloat().coerceAtLeast(1f)
+            return (lastPx - downX) / total * 1000f to (lastPy - downY) / total * 1000f
         }
-        return (last.second - first.second) / dt * 1000f to (last.third - first.third) / dt * 1000f
+        return (lastPx - history.xAt(chosen)) / dt * 1000f to (lastPy - history.yAt(chosen)) / dt * 1000f
     }
 
     private fun directionOf(dx: Float, dy: Float): Direction = if (abs(dy) >= abs(dx)) {
@@ -319,7 +349,7 @@ class GestureRecognizer(var config: RecognizerConfig) {
         startCy = (a.y + b.y) / 2f
         lastAngle = angleOf(a, b)
         accumulatedAngle = 0f
-        lastScores = TwoFingerScores.ZERO
+        clearScores()
         phase = Phase.TWO_FINGERS
     }
 
@@ -348,32 +378,38 @@ class GestureRecognizer(var config: RecognizerConfig) {
         val cy = (a.y + b.y) / 2f
         val tx = cx - startCx
         val ty = cy - startCy
-        val spanRatio = if (startSpan > 0f) span / startSpan else 1f
+        scoreSpanRatio = if (startSpan > 0f) span / startSpan else 1f
+        scoreSwipe = if (abs(ty) > abs(tx)) abs(ty) / config.minSwipeDistance else 0f
+        scorePinch = if (startSpan > config.touchSlop) abs(scoreSpanRatio - 1f) / config.pinchRatio else 0f
+        scoreRotate = abs(accumulatedAngle) / config.rotationDegrees
+        scoreTranslationY = ty
+        scoreRotation = accumulatedAngle
 
-        val scores = TwoFingerScores(
-            swipe = if (abs(ty) > abs(tx)) abs(ty) / config.minSwipeDistance else 0f,
-            pinch = if (startSpan > config.touchSlop) abs(spanRatio - 1f) / config.pinchRatio else 0f,
-            rotate = abs(accumulatedAngle) / config.rotationDegrees,
-            translationY = ty,
-            spanRatio = spanRatio,
-            rotation = accumulatedAngle,
-        )
-        lastScores = scores
-
-        val ranked = listOf(
-            Candidate.SWIPE to scores.swipe,
-            Candidate.PINCH to scores.pinch,
-            Candidate.ROTATE to scores.rotate,
-        ).sortedByDescending { it.second }
-        val (best, bestScore) = ranked[0]
-        val runnerUp = ranked[1].second
+        // Same order as a stable sort of SWIPE, PINCH, ROTATE: a tie keeps the earlier one.
+        var best = Candidate.SWIPE
+        var bestScore = scoreSwipe
+        var runnerUp = 0f
+        if (scorePinch > bestScore) {
+            runnerUp = bestScore
+            best = Candidate.PINCH
+            bestScore = scorePinch
+        } else if (scorePinch > runnerUp) {
+            runnerUp = scorePinch
+        }
+        if (scoreRotate > bestScore) {
+            runnerUp = bestScore
+            best = Candidate.ROTATE
+            bestScore = scoreRotate
+        } else if (scoreRotate > runnerUp) {
+            runnerUp = scoreRotate
+        }
         val accept = bestScore >= 1f && (final || bestScore >= runnerUp * config.dominance)
         if (!accept) return null
 
         phase = Phase.DONE
         return when (best) {
             Candidate.SWIPE -> if (ty < 0) GestureKind.TWO_FINGER_SWIPE_UP else GestureKind.TWO_FINGER_SWIPE_DOWN
-            Candidate.PINCH -> if (spanRatio < 1f) GestureKind.PINCH_IN else GestureKind.PINCH_OUT
+            Candidate.PINCH -> if (scoreSpanRatio < 1f) GestureKind.PINCH_IN else GestureKind.PINCH_OUT
             Candidate.ROTATE -> if (accumulatedAngle > 0) GestureKind.ROTATE_CW else GestureKind.ROTATE_CCW
         }
     }
@@ -388,6 +424,112 @@ class GestureRecognizer(var config: RecognizerConfig) {
         if (r > 180f) r -= 360f
         if (r <= -180f) r += 360f
         return r
+    }
+
+    private fun clearScores() {
+        scoreSwipe = 0f
+        scorePinch = 0f
+        scoreRotate = 0f
+        scoreTranslationY = 0f
+        scoreSpanRatio = 1f
+        scoreRotation = 0f
+    }
+
+    private fun sameAsPrevious(sample: TouchSample): Boolean {
+        if (!seenSample || sample.action != seenAction || sample.timeMs != seenTime || sample.pointerCount != seenCount) {
+            return false
+        }
+        for (i in 0 until seenCount) {
+            val p = sample.pointers[i]
+            if (p.id != seenIds[i] || p.x != seenXs[i] || p.y != seenYs[i]) return false
+        }
+        return true
+    }
+
+    private fun remember(sample: TouchSample) {
+        val n = sample.pointerCount
+        if (n > seenIds.size) {
+            seenIds = IntArray(n)
+            seenXs = FloatArray(n)
+            seenYs = FloatArray(n)
+        }
+        for (i in 0 until n) {
+            val p = sample.pointers[i]
+            seenIds[i] = p.id
+            seenXs[i] = p.x
+            seenYs[i] = p.y
+        }
+        seenCount = n
+        seenAction = sample.action
+        seenTime = sample.timeMs
+        seenSample = true
+    }
+
+    /**
+     * One finger's recent samples, oldest first. A primitive ring that grows, so a point the
+     * previous deque would have kept is never dropped. Steady moves allocate nothing.
+     */
+    private class FingerHistory {
+        private var times = LongArray(32)
+        private var xs = FloatArray(32)
+        private var ys = FloatArray(32)
+        private var head = 0
+        private var size = 0
+
+        fun count(): Int = size
+
+        fun clear() {
+            head = 0
+            size = 0
+        }
+
+        fun add(time: Long, x: Float, y: Float) {
+            if (size == times.size) grow()
+            val index = (head + size) % times.size
+            times[index] = time
+            xs[index] = x
+            ys[index] = y
+            size++
+        }
+
+        fun removeFirst() {
+            if (size == 0) return
+            head = (head + 1) % times.size
+            size--
+            if (size == 0) head = 0
+        }
+
+        fun firstTime(): Long = timeAt(0)
+
+        fun lastTime(): Long = timeAt(size - 1)
+
+        fun lastX(): Float = xAt(size - 1)
+
+        fun lastY(): Float = yAt(size - 1)
+
+        fun timeAt(logical: Int): Long = times[indexOf(logical)]
+
+        fun xAt(logical: Int): Float = xs[indexOf(logical)]
+
+        fun yAt(logical: Int): Float = ys[indexOf(logical)]
+
+        private fun indexOf(logical: Int): Int = (head + logical) % times.size
+
+        private fun grow() {
+            val capacity = times.size * 2
+            val newTimes = LongArray(capacity)
+            val newXs = FloatArray(capacity)
+            val newYs = FloatArray(capacity)
+            for (i in 0 until size) {
+                newTimes[i] = timeAt(i)
+                newXs[i] = xAt(i)
+                newYs[i] = yAt(i)
+            }
+            times = newTimes
+            xs = newXs
+            ys = newYs
+            head = 0
+        }
     }
 
     // endregion
