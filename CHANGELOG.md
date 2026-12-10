@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Faster home screen start: the gesture settings come from memory instead of 15 disk reads while
+  the home screen opens, and the first gesture no longer waits for its action to load.
 * Android 17 work and the nightly app are paused; development continues on the Android 16 line.
 
 ## 16.0.7 (2026-12-07)

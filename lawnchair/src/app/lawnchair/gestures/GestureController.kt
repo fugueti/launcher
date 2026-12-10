@@ -32,7 +32,7 @@ import app.lawnchair.gestures.config.GestureHandlerConfig
 import app.lawnchair.gestures.handlers.GestureHandler
 import app.lawnchair.gestures.handlers.NoOpGestureHandler
 import app.lawnchair.preferences2.PreferenceManager2
-import app.lawnchair.util.firstBlocking
+import app.lawnchair.preferences2.firstCached
 import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
@@ -42,6 +42,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
@@ -58,23 +59,21 @@ class GestureController(private val launcher: LawnchairLauncher) {
     private val homePressHandler = handler(prefs.homePressGestureHandler)
     private val backPressHandler = handler(prefs.backPressGestureHandler)
 
-    // Fugueti: one handler flow per home screen gesture.
-    private val gestureHandlers: Map<GestureKind, Flow<GestureHandler>> =
-        GestureKind.entries.associateWith { handler(prefs.gestureHandler(it)) }
-
+    // Fugueti: start from PreferenceManager2's in-memory cache (filled when it is created), not
+    // a blocking DataStore read per preference while the activity is being created.
     private val _configs = MutableStateFlow(
-        GestureKind.entries.associateWith { prefs.gestureHandler(it).get().firstBlocking() },
+        GestureKind.entries.associateWith { prefs.gestureHandler(it).firstCached(prefs) },
     )
 
     /** Current action of every gesture, readable synchronously from touch code. */
     val configs: StateFlow<Map<GestureKind, GestureHandlerConfig>> = _configs.asStateFlow()
 
     @Volatile
-    var hapticsEnabled: Boolean = prefs.gestureHaptics.get().firstBlocking()
+    var hapticsEnabled: Boolean = prefs.gestureHaptics.firstCached(prefs)
         private set
 
     @Volatile
-    var sensitivity: Sensitivity = Sensitivity.fromName(prefs.gestureSensitivity.get().firstBlocking())
+    var sensitivity: Sensitivity = Sensitivity.fromName(prefs.gestureSensitivity.firstCached(prefs))
         private set
 
     /**
@@ -94,15 +93,16 @@ class GestureController(private val launcher: LawnchairLauncher) {
     private val accessibilityActionIds = mutableListOf<Int>()
 
     init {
-        GestureKind.entries.forEach { kind ->
-            prefs.gestureHandler(kind).get()
-                .distinctUntilChanged()
-                .onEach { config ->
-                    _configs.value = _configs.value + (kind to config)
-                    refreshAccessibilityActions()
-                }
-                .launchIn(launcher.lifecycleScope)
-        }
+        // One collector for all gestures, so the accessibility actions are rebuilt once per change
+        // instead of once per gesture.
+        val kinds = GestureKind.entries
+        combine(kinds.map { prefs.gestureHandler(it).get() }) { values -> kinds.zip(values).toMap() }
+            .distinctUntilChanged()
+            .onEach { configs ->
+                _configs.value = configs
+                refreshAccessibilityActions()
+            }
+            .launchIn(launcher.lifecycleScope)
         prefs.gestureHaptics.get().onEach { hapticsEnabled = it }.launchIn(launcher.lifecycleScope)
         prefs.gestureSensitivity.get().onEach { sensitivity = Sensitivity.fromName(it) }.launchIn(launcher.lifecycleScope)
     }
@@ -120,7 +120,17 @@ class GestureController(private val launcher: LawnchairLauncher) {
     /** Runs the action configured for [kind]. */
     fun trigger(kind: GestureKind) {
         lastTriggered = kind to android.os.SystemClock.uptimeMillis()
-        triggerHandler(gestureHandlers.getValue(kind), hapticsEnabled)
+        // The action comes from the config already in memory, so the first gesture does not
+        // wait for a DataStore read.
+        val config = configOf(kind)
+        if (config is GestureHandlerConfig.NoOp) return
+        val withHaptic = hapticsEnabled
+        launcher.lifecycleScope.launch {
+            config.createHandler(launcher).onTrigger(launcher)
+            if (withHaptic) {
+                mMSDLPlayerWrapper.playToken(MSDLToken.SWIPE_THRESHOLD_INDICATOR)
+            }
+        }
     }
 
     fun onDoubleTap() = trigger(GestureKind.DOUBLE_TAP)
