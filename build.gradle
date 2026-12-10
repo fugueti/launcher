@@ -330,8 +330,8 @@ android {
 
         lawn {
             // Fugueti: fugueti/src and fugueti/res hold the gesture engine and its UI
-            java.srcDirs = ['src_flags', 'src_shortcuts_overrides', 'lawnchair/src', 'tests/shared', 'fugueti/src']
-            kotlin.directories.addAll('src_flags', 'src_shortcuts_overrides', 'lawnchair/src', 'tests/shared', 'fugueti/src')
+            java.srcDirs = ['lawnchair/src', 'tests/shared', 'fugueti/src']
+            kotlin.directories.addAll('lawnchair/src', 'tests/shared', 'fugueti/src')
             aidl.srcDirs = ['lawnchair/aidl']
             res.srcDirs = ['lawnchair/res', 'platform_frameworks_libs_systemui/animationlib/res', 'fugueti/res']
             manifest.srcFile "lawnchair/AndroidManifest.xml"
@@ -384,9 +384,9 @@ android {
         }
 
         withQuickstep {
-            res.srcDirs = ['quickstep/res', 'quickstep/recents_ui_overrides/res']
-            java.srcDirs = ['quickstep/src', 'quickstep/dagger', 'quickstep/recents_ui_overrides/src', 'quickstep/src_protolog']
-            kotlin.directories.addAll('quickstep/src', 'quickstep/dagger', 'quickstep/recents_ui_overrides/src', 'quickstep/src_protolog')
+            res.srcDirs = ['quickstep/res']
+            java.srcDirs = ['quickstep/src', 'quickstep/dagger', 'quickstep/src_protolog']
+            kotlin.directories.addAll('quickstep/src', 'quickstep/dagger', 'quickstep/src_protolog')
             manifest.srcFile "quickstep/AndroidManifest.xml"
         }
     }
