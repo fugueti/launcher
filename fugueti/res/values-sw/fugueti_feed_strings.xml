@@ -3,4 +3,7 @@
 <resources>
     <string name="fg_feed_bridge_missing_warning">Mlisho umewashwa, lakini programu ya Fugueti Feed haijasakinishwa. Gusa ili uipakue.</string>
     <string name="fg_restart_launcher">Anzisha upya Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Mlisho umezuiwa na Google</string>
+    <string name="fg_feed_blocked_by_google_warning">Mlisho haufunguki kwa sababu programu mpya zaidi ya Google haifanyi kazi tena na Fugueti Feed. Gusa ili upate maelezo.</string>
+    <string name="fg_feed_blocked_by_google_description">Programu mpya zaidi ya Google haitoi tena mlisho wake kwa Fugueti Feed. Gusa ili upate maelezo.</string>
 </resources>

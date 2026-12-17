@@ -3,4 +3,7 @@
 <resources>
     <string name="fg_feed_bridge_missing_warning">Die voer is aan, maar die Fugueti Feed-toep is nie geïnstalleer nie. Tik om dit af te laai.</string>
     <string name="fg_restart_launcher">Herbegin Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Voer deur Google geblokkeer</string>
+    <string name="fg_feed_blocked_by_google_warning">Die voer maak nie oop nie, want die nuutste Google-app werk nie meer met Fugueti Feed nie. Tik vir besonderhede.</string>
+    <string name="fg_feed_blocked_by_google_description">Die nuutste Google-app bied nie meer sy voer aan Fugueti Feed nie. Tik vir besonderhede.</string>
 </resources>

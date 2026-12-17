@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">피드가 켜져 있지만 Fugueti Feed 앱이 설치되어 있지 않습니다. 탭하여 다운로드하세요.</string>
     <string name="fg_restart_launcher">Fugueti 다시 시작</string>
     <string name="fg_managed_by_fugueti">Fugueti에서 관리</string>
+    <string name="fg_feed_blocked_by_google_label">Google에서 피드를 차단함</string>
+    <string name="fg_feed_blocked_by_google_warning">최신 Google 앱이 더 이상 Fugueti Feed와 작동하지 않아 피드가 열리지 않습니다. 자세히 알아보려면 탭하세요.</string>
+    <string name="fg_feed_blocked_by_google_description">최신 Google 앱이 더 이상 Fugueti Feed에 피드를 제공하지 않습니다. 자세히 알아보려면 탭하세요.</string>
 </resources>

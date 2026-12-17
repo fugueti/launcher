@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">Feedet er slået til, men appen Fugueti Feed er ikke installeret. Tryk for at downloade den.</string>
     <string name="fg_restart_launcher">Genstart Fugueti</string>
     <string name="fg_managed_by_fugueti">Administreret af Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Feedet er blokeret af Google</string>
+    <string name="fg_feed_blocked_by_google_warning">Feedet åbner ikke, fordi den nyeste Google-app ikke længere fungerer med Fugueti Feed. Tryk for at se detaljer.</string>
+    <string name="fg_feed_blocked_by_google_description">Den nyeste Google-app leverer ikke længere sit feed til Fugueti Feed. Tryk for at se detaljer.</string>
 </resources>

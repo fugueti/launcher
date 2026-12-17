@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">Furnizimi është aktiv, por aplikacioni Fugueti Feed nuk është i instaluar. Trokit për ta shkarkuar.</string>
     <string name="fg_restart_launcher">Rifillo Fugueti</string>
     <string name="fg_managed_by_fugueti">Menaxhuar nga Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Furnizimi u bllokua nga Google</string>
+    <string name="fg_feed_blocked_by_google_warning">Furnizimi nuk hapet, sepse aplikacioni më i ri i Google nuk funksionon më me Fugueti Feed. Trokit për detaje.</string>
+    <string name="fg_feed_blocked_by_google_description">Aplikacioni më i ri i Google nuk ia ofron më furnizimin e tij Fugueti Feed. Trokit për detaje.</string>
 </resources>

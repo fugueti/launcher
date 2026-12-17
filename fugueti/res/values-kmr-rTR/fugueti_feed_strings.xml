@@ -3,4 +3,7 @@
 <resources>
     <string name="fg_feed_bridge_missing_warning">Feed vekirî ye, lê sepana Fugueti Feed nehatiye sazkirin. Ji bo daxistinê bitikîne.</string>
     <string name="fg_restart_launcher">Nûdestpêkirina Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Google feed asteng kir</string>
+    <string name="fg_feed_blocked_by_google_warning">Feed venabe, ji ber ku sepana Google ya herî nû êdî bi Fugueti Feed re naxebite. Ji bo hûrguliyan bitikîne.</string>
+    <string name="fg_feed_blocked_by_google_description">Sepana Google ya herî nû êdî feeda xwe nade Fugueti Feed. Ji bo hûrguliyan bitikîne.</string>
 </resources>

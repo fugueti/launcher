@@ -20,6 +20,7 @@ Lawnchair/Launcher3 code are marked `Fugueti:`.
 - Backup, restore, Nova import, launcher databases and grids: `docs/backup-restore.md`
   (pitfalls that crashed or wiped the home screen, and the test matrix).
 - Gestures: `docs/gestures/`.
+- Google feed (launcherclient, FeedBridge, Fugueti Feed): `docs/feed.md` (fixes that must stay, test matrix).
 
 ## Conventions
 

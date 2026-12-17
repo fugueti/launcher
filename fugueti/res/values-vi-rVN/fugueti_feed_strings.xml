@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">Nguồn cấp dữ liệu đang bật nhưng chưa cài ứng dụng Fugueti Feed. Nhấn để tải xuống.</string>
     <string name="fg_restart_launcher">Khởi chạy lại Fugueti</string>
     <string name="fg_managed_by_fugueti">Quản lí bởi Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Nguồn cấp dữ liệu bị Google chặn</string>
+    <string name="fg_feed_blocked_by_google_warning">Nguồn cấp dữ liệu không mở được vì ứng dụng Google mới nhất không còn hoạt động với Fugueti Feed. Nhấn để xem chi tiết.</string>
+    <string name="fg_feed_blocked_by_google_description">Ứng dụng Google mới nhất không còn cung cấp nguồn cấp dữ liệu cho Fugueti Feed. Nhấn để xem chi tiết.</string>
 </resources>

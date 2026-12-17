@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">Kanał jest włączony, ale aplikacja Fugueti Feed nie jest zainstalowana. Kliknij, aby ją pobrać.</string>
     <string name="fg_restart_launcher">Zrestartuj Fugueti</string>
     <string name="fg_managed_by_fugueti">Zarządzane przez Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Kanał zablokowany przez Google</string>
+    <string name="fg_feed_blocked_by_google_warning">Kanał się nie otwiera, bo najnowsza aplikacja Google nie działa już z Fugueti Feed. Kliknij, aby poznać szczegóły.</string>
+    <string name="fg_feed_blocked_by_google_description">Najnowsza aplikacja Google nie udostępnia już swojego kanału aplikacji Fugueti Feed. Kliknij, aby poznać szczegóły.</string>
 </resources>

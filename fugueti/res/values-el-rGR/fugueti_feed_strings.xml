@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">Η ροή είναι ενεργή, αλλά η εφαρμογή Fugueti Feed δεν είναι εγκατεστημένη. Πατήστε για λήψη.</string>
     <string name="fg_restart_launcher">Επανεκκίνηση του Fugueti</string>
     <string name="fg_managed_by_fugueti">Διαχειριζόμενο από τον εκκινητή Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Η ροή αποκλείστηκε από την Google</string>
+    <string name="fg_feed_blocked_by_google_warning">Η ροή δεν ανοίγει, επειδή η πιο πρόσφατη εφαρμογή Google δεν λειτουργεί πλέον με το Fugueti Feed. Πατήστε για λεπτομέρειες.</string>
+    <string name="fg_feed_blocked_by_google_description">Η πιο πρόσφατη εφαρμογή Google δεν παρέχει πλέον τη ροή της στο Fugueti Feed. Πατήστε για λεπτομέρειες.</string>
 </resources>

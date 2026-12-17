@@ -3,4 +3,7 @@
 <resources>
     <string name="fg_feed_bridge_missing_warning">הפיד מופעל, אבל האפליקציה Fugueti Feed לא מותקנת. יש להקיש כדי להוריד אותה.</string>
     <string name="fg_restart_launcher">הפעלה מחדש של Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Google חסמה את הפיד</string>
+    <string name="fg_feed_blocked_by_google_warning">הפיד לא נפתח כי הגרסה האחרונה של אפליקציית Google כבר לא עובדת עם Fugueti Feed. יש להקיש לפרטים.</string>
+    <string name="fg_feed_blocked_by_google_description">הגרסה האחרונה של אפליקציית Google כבר לא מספקת את הפיד שלה ל-Fugueti Feed. יש להקיש לפרטים.</string>
 </resources>

@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">Лента включена, но приложение Fugueti Feed не установлено. Нажмите, чтобы скачать его.</string>
     <string name="fg_restart_launcher">Перезапустить Fugueti</string>
     <string name="fg_managed_by_fugueti">Управляется Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Лента заблокирована Google</string>
+    <string name="fg_feed_blocked_by_google_warning">Лента не открывается: новая версия приложения Google больше не работает с Fugueti Feed. Нажмите, чтобы узнать подробности.</string>
+    <string name="fg_feed_blocked_by_google_description">Новая версия приложения Google больше не передаёт свою ленту в Fugueti Feed. Нажмите, чтобы узнать подробности.</string>
 </resources>

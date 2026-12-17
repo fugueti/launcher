@@ -18,6 +18,7 @@ package app.lawnchair.ui.preferences.destinations
 
 import app.lawnchair.util.isPackageInstalledAndEnabled
 import app.fugueti.about.FuguetiAbout
+import app.fugueti.feed.FuguetiFeedStatus
 import app.lawnchair.FeedBridge
 import android.app.Activity
 import android.content.ComponentName
@@ -124,7 +125,8 @@ fun PreferencesDashboard(
         }
 
         // Fugueti: the feed is on but the Fugueti Feed bridge app is missing. The Google Play
-        // version only explains where to find it: the Fugueti Feed app is not on Google Play.
+        // version opens the install guide on fugueti.app instead of the APK download: the
+        // Fugueti Feed app is not on Google Play.
         if (prefs2.enableFeed.getAdapter().state.value &&
             !context.packageManager.isPackageInstalledAndEnabled(FeedBridge.FUGUETI_FEED_PACKAGE)
         ) {
@@ -138,7 +140,30 @@ fun PreferencesDashboard(
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.errorContainer,
                 ),
-                onClick = if (playStore) null else ({ FuguetiAbout.openUrl(context, FuguetiAbout.FEED_RELEASES_URL) }),
+                onClick = {
+                    FuguetiAbout.openUrl(
+                        context,
+                        if (playStore) FuguetiAbout.FEED_GUIDE_URL else FuguetiAbout.FEED_RELEASES_URL,
+                    )
+                },
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
+        // Fugueti: the bridge is installed, but the Google app refuses it (since Google app 17.84
+        // it only serves its feed to system apps). Fugueti Feed 0.0.3+ reports the refusal.
+        val feedBlocked by FuguetiFeedStatus.rememberBlockedByGoogle(
+            enabled = prefs2.enableFeed.getAdapter().state.value,
+        )
+        if (feedBlocked) {
+            WarningPreference(
+                text = stringResource(id = R.string.fg_feed_blocked_by_google_warning),
+                modifier = Modifier.padding(horizontal = 16.dp),
+                standalone = true,
+                colors = ListItemDefaults.segmentedColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                ),
+                onClick = { FuguetiAbout.openUrl(context, FuguetiAbout.FEED_BLOCKED_URL) },
             )
             Spacer(modifier = Modifier.height(8.dp))
         }

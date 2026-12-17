@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">Il feed è attivo, ma l\'app Fugueti Feed non è installata. Tocca per scaricarla.</string>
     <string name="fg_restart_launcher">Riavvia Fugueti</string>
     <string name="fg_managed_by_fugueti">Gestito da Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Feed bloccato da Google</string>
+    <string name="fg_feed_blocked_by_google_warning">Il feed non si apre perché l\'ultima versione dell\'app Google non funziona più con Fugueti Feed. Tocca per i dettagli.</string>
+    <string name="fg_feed_blocked_by_google_description">L\'ultima versione dell\'app Google non fornisce più il suo feed a Fugueti Feed. Tocca per i dettagli.</string>
 </resources>

@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">Lent aktivdir, lakin Fugueti Feed tətbiqi quraşdırılmayıb. Yükləmək üçün toxunun.</string>
     <string name="fg_restart_launcher">Fugueti-i yenidən başlat</string>
     <string name="fg_managed_by_fugueti">Fugueti tərəfindən idarə olunur</string>
+    <string name="fg_feed_blocked_by_google_label">Lent Google tərəfindən bloklanıb</string>
+    <string name="fg_feed_blocked_by_google_warning">Lent açılmır, çünki ən son Google tətbiqi artıq Fugueti Feed ilə işləmir. Təfərrüatlar üçün toxunun.</string>
+    <string name="fg_feed_blocked_by_google_description">Ən son Google tətbiqi lentini artıq Fugueti Feed-ə vermir. Təfərrüatlar üçün toxunun.</string>
 </resources>

@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">信息流已开启，但未安装 Fugueti Feed 应用。点按即可下载。</string>
     <string name="fg_restart_launcher">重启 Fugueti</string>
     <string name="fg_managed_by_fugueti">由 Fugueti 管理</string>
+    <string name="fg_feed_blocked_by_google_label">信息流已被 Google 屏蔽</string>
+    <string name="fg_feed_blocked_by_google_warning">信息流无法打开，因为最新版 Google 应用已不再支持 Fugueti Feed。点按即可查看详情。</string>
+    <string name="fg_feed_blocked_by_google_description">最新版 Google 应用已不再向 Fugueti Feed 提供信息流。点按即可查看详情。</string>
 </resources>

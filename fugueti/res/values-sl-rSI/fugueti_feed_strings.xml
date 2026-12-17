@@ -3,4 +3,7 @@
 <resources>
     <string name="fg_feed_bridge_missing_warning">Vir je vklopljen, vendar aplikacija Fugueti Feed ni nameščena. Dotaknite se za prenos.</string>
     <string name="fg_restart_launcher">Znova zaženi Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Google je blokiral vir</string>
+    <string name="fg_feed_blocked_by_google_warning">Vir se ne odpre, ker najnovejša aplikacija Google ne deluje več z aplikacijo Fugueti Feed. Dotaknite se za podrobnosti.</string>
+    <string name="fg_feed_blocked_by_google_description">Najnovejša aplikacija Google ne zagotavlja več svojega vira aplikaciji Fugueti Feed. Dotaknite se za podrobnosti.</string>
 </resources>

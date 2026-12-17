@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">A hírfolyam be van kapcsolva, de a Fugueti Feed alkalmazás nincs telepítve. Koppintson a letöltéshez.</string>
     <string name="fg_restart_launcher">A Fugueti újraindítása</string>
     <string name="fg_managed_by_fugueti">A Fugueti által kezelve</string>
+    <string name="fg_feed_blocked_by_google_label">A Google letiltotta a hírfolyamot</string>
+    <string name="fg_feed_blocked_by_google_warning">A hírfolyam nem nyílik meg, mert a Google alkalmazás legújabb verziója már nem működik a Fugueti Feeddel. Koppintson a részletekért.</string>
+    <string name="fg_feed_blocked_by_google_description">A Google alkalmazás legújabb verziója már nem adja át a hírfolyamát a Fugueti Feednek. Koppintson a részletekért.</string>
 </resources>

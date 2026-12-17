@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">الموجز مفعّل، لكن تطبيق Fugueti Feed غير مثبّت. انقر لتنزيله.</string>
     <string name="fg_restart_launcher">إعادة تشغيل Fugueti</string>
     <string name="fg_managed_by_fugueti">يُدار بواسطة Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">حظرت Google الموجز</string>
+    <string name="fg_feed_blocked_by_google_warning">لا يفتح الموجز لأن أحدث إصدار من تطبيق Google لم يعد يعمل مع Fugueti Feed. انقر لمعرفة التفاصيل.</string>
+    <string name="fg_feed_blocked_by_google_description">لم يعد أحدث إصدار من تطبيق Google يقدّم موجزه إلى Fugueti Feed. انقر لمعرفة التفاصيل.</string>
 </resources>

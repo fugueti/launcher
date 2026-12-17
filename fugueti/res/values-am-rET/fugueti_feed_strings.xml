@@ -3,4 +3,7 @@
 <resources>
     <string name="fg_feed_bridge_missing_warning">ምግቡ በርቷል፣ ነገር ግን የFugueti Feed መተግበሪያ አልተጫነም። ለማውረድ መታ ያድርጉ።</string>
     <string name="fg_restart_launcher">Fugueti እንደገና አስጀምር</string>
+    <string name="fg_feed_blocked_by_google_label">ምግቡ በGoogle ታግዷል</string>
+    <string name="fg_feed_blocked_by_google_warning">የቅርብ ጊዜው የGoogle መተግበሪያ ከFugueti Feed ጋር ስለማይሠራ ምግቡ አይከፈትም። ለዝርዝሮች ይንኩ።</string>
+    <string name="fg_feed_blocked_by_google_description">የቅርብ ጊዜው የGoogle መተግበሪያ ምግቡን ለFugueti Feed አያቀርብም። ለዝርዝሮች ይንኩ።</string>
 </resources>

@@ -1,5 +1,16 @@
 # Fugueti Launcher changelog
 
+## 16.0.9 (2026-12-17)
+
+* Returning to the home screen no longer waits on the Google feed: connecting to and
+  disconnecting from the feed (through Fugueti Feed) each time the home screen came back or
+  went away ran on the main thread and could hold the transition for up to ~45 ms.
+* Google Play version: the "Fugueti Feed" warning in settings and the Feed setting now open
+  the install guide at fugueti.app/feed, instead of only naming the GitHub page.
+* When the Google app refuses the feed, settings now say so with a red warning instead of the
+  feed just not opening. Since its 17.84 release (December 2026) the Google app only serves its
+  feed to system apps. The warning needs Fugueti Feed 0.0.3 or newer.
+
 ## 16.0.8 (2026-12-10)
 
 * Faster home screen start: the gesture settings come from memory instead of 15 disk reads while

@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">ฟีดเปิดอยู่ แต่ยังไม่ได้ติดตั้งแอป Fugueti Feed แตะเพื่อดาวน์โหลด</string>
     <string name="fg_restart_launcher">เริ่มต้น Fugueti ใหม่</string>
     <string name="fg_managed_by_fugueti">จัดการโดย Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Google บล็อกฟีดแล้ว</string>
+    <string name="fg_feed_blocked_by_google_warning">ฟีดไม่เปิด เพราะแอป Google เวอร์ชันล่าสุดใช้กับ Fugueti Feed ไม่ได้อีกต่อไป แตะเพื่อดูรายละเอียด</string>
+    <string name="fg_feed_blocked_by_google_description">แอป Google เวอร์ชันล่าสุดไม่ส่งฟีดให้ Fugueti Feed อีกต่อไป แตะเพื่อดูรายละเอียด</string>
 </resources>

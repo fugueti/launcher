@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">Le flux est activé, mais l\'application Fugueti Feed n\'est pas installée. Appuyez pour la télécharger.</string>
     <string name="fg_restart_launcher">Redémarrer Fugueti</string>
     <string name="fg_managed_by_fugueti">Gérée par Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Flux bloqué par Google</string>
+    <string name="fg_feed_blocked_by_google_warning">Le flux ne s\'ouvre pas, car la dernière version de l\'appli Google ne fonctionne plus avec Fugueti Feed. Appuyez pour en savoir plus.</string>
+    <string name="fg_feed_blocked_by_google_description">La dernière version de l\'appli Google ne fournit plus son flux à Fugueti Feed. Appuyez pour en savoir plus.</string>
 </resources>

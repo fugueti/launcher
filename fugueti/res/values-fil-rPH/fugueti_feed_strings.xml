@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">Naka-on ang feed, pero hindi naka-install ang Fugueti Feed app. I-tap para i-download ito.</string>
     <string name="fg_restart_launcher">I-restart ang Fugueti</string>
     <string name="fg_managed_by_fugueti">Pinamamahalaan ng Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Na-block ng Google ang feed</string>
+    <string name="fg_feed_blocked_by_google_warning">Hindi bumubukas ang feed dahil hindi na gumagana ang pinakabagong Google app sa Fugueti Feed. I-tap para sa mga detalye.</string>
+    <string name="fg_feed_blocked_by_google_description">Hindi na ibinibigay ng pinakabagong Google app ang feed nito sa Fugueti Feed. I-tap para sa mga detalye.</string>
 </resources>

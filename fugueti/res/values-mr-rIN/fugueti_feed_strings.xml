@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">फीड सुरू आहे, पण Fugueti Feed ॲप इंस्टॉल केलेले नाही. डाउनलोड करण्यासाठी टॅप करा.</string>
     <string name="fg_restart_launcher">Fugueti पुन्हा सुरू करा</string>
     <string name="fg_managed_by_fugueti">Fugueti द्वारे संचालित</string>
+    <string name="fg_feed_blocked_by_google_label">Google ने फीड ब्लॉक केली आहे</string>
+    <string name="fg_feed_blocked_by_google_warning">फीड उघडत नाही, कारण नवीनतम Google ॲप आता Fugueti Feed सोबत काम करत नाही. तपशीलांसाठी टॅप करा.</string>
+    <string name="fg_feed_blocked_by_google_description">नवीनतम Google ॲप आता Fugueti Feed ला आपली फीड देत नाही. तपशीलांसाठी टॅप करा.</string>
 </resources>

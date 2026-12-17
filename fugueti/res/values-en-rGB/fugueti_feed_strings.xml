@@ -3,4 +3,7 @@
 <resources>
     <string name="fg_feed_bridge_missing_warning">The feed is on, but the Fugueti Feed app is not installed. Tap to download it.</string>
     <string name="fg_restart_launcher">Restart Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Feed blocked by Google</string>
+    <string name="fg_feed_blocked_by_google_warning">The feed is not opening because the latest Google app no longer works with Fugueti Feed. Tap for details.</string>
+    <string name="fg_feed_blocked_by_google_description">The latest Google app no longer serves its feed to Fugueti Feed. Tap for details.</string>
 </resources>

@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">ஃபீட் இயக்கத்தில் உள்ளது, ஆனால் Fugueti Feed ஆப்ஸ் நிறுவப்படவில்லை. பதிவிறக்க தட்டவும்.</string>
     <string name="fg_restart_launcher">Fugueti-ஐ மறுதொடக்கு</string>
     <string name="fg_managed_by_fugueti">Fugueti மூலம் நிர்வகிக்கப்படுகிறது</string>
+    <string name="fg_feed_blocked_by_google_label">Google ஃபீடைத் தடுத்துள்ளது</string>
+    <string name="fg_feed_blocked_by_google_warning">சமீபத்திய Google ஆப்ஸ் இனி Fugueti Feed உடன் வேலை செய்யாததால் ஃபீட் திறக்கவில்லை. விவரங்களுக்குத் தட்டவும்.</string>
+    <string name="fg_feed_blocked_by_google_description">சமீபத்திய Google ஆப்ஸ் இனி Fugueti Feed-க்குத் தனது ஃபீடை வழங்குவதில்லை. விவரங்களுக்குத் தட்டவும்.</string>
 </resources>

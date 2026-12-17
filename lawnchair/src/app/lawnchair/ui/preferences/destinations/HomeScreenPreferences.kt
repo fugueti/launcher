@@ -20,6 +20,7 @@ package app.lawnchair.ui.preferences.destinations
 import app.lawnchair.util.isPackageInstalledAndEnabled
 import androidx.compose.material3.Text
 import app.fugueti.about.FuguetiAbout
+import app.fugueti.feed.FuguetiFeedStatus
 import app.lawnchair.FeedBridge
 import android.content.Context
 import android.hardware.Sensor
@@ -45,7 +46,6 @@ import app.lawnchair.ui.preferences.components.HomeLayoutSettings
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.OverlayHandlerPreference
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
-import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.util.isPlayStoreFlavor
 import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
@@ -161,15 +161,18 @@ fun HomeScreenPreferences(
             )
             // Fugueti: no "Feed provider" choice (the Google app refuses direct connections from
             // release builds); the feed always goes through the Fugueti Feed bridge app, and this
-            // link shows up while it is missing. The Google Play version only explains where to
-            // find it: the Fugueti Feed app is not on Google Play.
+            // link shows up while it is missing. The Google Play version opens the install guide on
+            // fugueti.app instead of the APK download: the Fugueti Feed app is not on Google Play.
             val feedBridgeInstalled =
                 context.packageManager.isPackageInstalledAndEnabled(FeedBridge.FUGUETI_FEED_PACKAGE)
             ExpandAndShrink(visible = enableFeedAdapter.state.value && !feedBridgeInstalled) {
                 if (isPlayStoreFlavor()) {
-                    PreferenceTemplate(
-                        title = { Text(text = stringResource(id = R.string.fg_feed_bridge_label_play)) },
-                        description = { Text(text = stringResource(id = R.string.fg_feed_bridge_description_play)) },
+                    ClickablePreference(
+                        label = stringResource(id = R.string.fg_feed_bridge_label_play),
+                        subtitle = stringResource(id = R.string.fg_feed_bridge_description_play),
+                        onClick = {
+                            FuguetiAbout.openUrl(context, FuguetiAbout.FEED_GUIDE_URL)
+                        },
                     )
                 } else {
                     ClickablePreference(
@@ -180,6 +183,17 @@ fun HomeScreenPreferences(
                         },
                     )
                 }
+            }
+            // Fugueti: the bridge is installed but the Google app refuses it.
+            val feedBlocked by FuguetiFeedStatus.rememberBlockedByGoogle(
+                enabled = enableFeedAdapter.state.value && feedBridgeInstalled,
+            )
+            ExpandAndShrink(visible = feedBlocked) {
+                ClickablePreference(
+                    label = stringResource(id = R.string.fg_feed_blocked_by_google_label),
+                    subtitle = stringResource(id = R.string.fg_feed_blocked_by_google_description),
+                    onClick = { FuguetiAbout.openUrl(context, FuguetiAbout.FEED_BLOCKED_URL) },
+                )
             }
         }
         PreferenceGroup(heading = stringResource(R.string.style)) {

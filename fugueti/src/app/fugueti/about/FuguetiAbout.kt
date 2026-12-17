@@ -86,6 +86,12 @@ object FuguetiAbout {
     /** Download page of the Fugueti Feed bridge app (separate repository). */
     const val FEED_RELEASES_URL = "https://github.com/fugueti/feed/releases/latest"
 
+    /** Install guide of Fugueti Feed on fugueti.app, opened by the Google Play version (no direct APK link). */
+    const val FEED_GUIDE_URL = "https://fugueti.app/feed/"
+
+    /** Section of the Fugueti Feed page on the Google app refusing the feed (Google app 17.84+). */
+    const val FEED_BLOCKED_URL = "https://fugueti.app/feed/#google-blocked"
+
     val team = listOf(
         TeamMember(
             name = "Victor Walter",

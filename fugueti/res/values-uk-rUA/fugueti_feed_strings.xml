@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">Стрічку ввімкнено, але застосунок Fugueti Feed не встановлено. Торкніться, щоб завантажити його.</string>
     <string name="fg_restart_launcher">Перезапустити Fugueti</string>
     <string name="fg_managed_by_fugueti">Керується Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Стрічку заблоковано Google</string>
+    <string name="fg_feed_blocked_by_google_warning">Стрічка не відкривається, бо найновіший додаток Google більше не працює з Fugueti Feed. Натисніть, щоб дізнатися більше.</string>
+    <string name="fg_feed_blocked_by_google_description">Найновіший додаток Google більше не надає свою стрічку для Fugueti Feed. Натисніть, щоб дізнатися більше.</string>
 </resources>

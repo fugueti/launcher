@@ -3,4 +3,7 @@
 <resources>
     <string name="fg_feed_bridge_missing_warning">Lenta yoqilgan, lekin Fugueti Feed ilovasi o‘rnatilmagan. Yuklab olish uchun bosing.</string>
     <string name="fg_restart_launcher">Fugueti-ni qayta ishga tushirish</string>
+    <string name="fg_feed_blocked_by_google_label">Lenta Google tomonidan bloklandi</string>
+    <string name="fg_feed_blocked_by_google_warning">Lenta ochilmayapti, chunki Google ilovasining eng yangi versiyasi endi Fugueti Feed bilan ishlamaydi. Tafsilotlar uchun bosing.</string>
+    <string name="fg_feed_blocked_by_google_description">Google ilovasining eng yangi versiyasi endi lentasini Fugueti Feed’ga bermaydi. Tafsilotlar uchun bosing.</string>
 </resources>

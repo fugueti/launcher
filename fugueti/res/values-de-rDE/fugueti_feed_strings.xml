@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">Der Feed ist aktiviert, aber die App Fugueti Feed ist nicht installiert. Zum Herunterladen tippen.</string>
     <string name="fg_restart_launcher">Fugueti neustarten</string>
     <string name="fg_managed_by_fugueti">Von Fugueti verwaltet</string>
+    <string name="fg_feed_blocked_by_google_label">Feed von Google blockiert</string>
+    <string name="fg_feed_blocked_by_google_warning">Der Feed öffnet sich nicht, weil die neueste Google App nicht mehr mit Fugueti Feed funktioniert. Für Details tippen.</string>
+    <string name="fg_feed_blocked_by_google_description">Die neueste Google App stellt ihren Feed nicht mehr für Fugueti Feed bereit. Für Details tippen.</string>
 </resources>

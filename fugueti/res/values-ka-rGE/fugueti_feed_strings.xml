@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">არხი ჩართულია, მაგრამ Fugueti Feed აპი დაინსტალირებული არ არის. შეეხეთ ჩამოსატვირთად.</string>
     <string name="fg_restart_launcher">Fugueti-ის გადატვირთვა</string>
     <string name="fg_managed_by_fugueti">Fugueti მართავს</string>
+    <string name="fg_feed_blocked_by_google_label">Google-მა არხი დაბლოკა</string>
+    <string name="fg_feed_blocked_by_google_warning">არხი არ იხსნება, რადგან Google-ის უახლესი აპი აღარ მუშაობს Fugueti Feed-თან. შეეხეთ დეტალებისთვის.</string>
+    <string name="fg_feed_blocked_by_google_description">Google-ის უახლესი აპი აღარ აწვდის თავის არხს Fugueti Feed-ს. შეეხეთ დეტალებისთვის.</string>
 </resources>

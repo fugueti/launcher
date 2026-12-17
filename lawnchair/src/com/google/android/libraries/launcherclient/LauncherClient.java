@@ -273,8 +273,11 @@ public class LauncherClient {
     }
 
     private void connect() {
-        if (!mDestroyed && (!mLauncherService.connect() || !mBaseService.connect())) {
-            mActivity.runOnUiThread(() -> setServiceState(0));
+        if (!mDestroyed) {
+            // Fugueti: bound off the main thread (see BaseClientService).
+            BaseClientService.connectAsync(mLauncherService, mBaseService, () -> {
+                if (!mDestroyed) setServiceState(0);
+            });
         }
     }
 

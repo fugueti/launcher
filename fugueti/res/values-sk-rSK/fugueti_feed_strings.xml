@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">Kanál je zapnutý, ale aplikácia Fugueti Feed nie je nainštalovaná. Klepnutím ju stiahnete.</string>
     <string name="fg_restart_launcher">Reštartovať Fugueti</string>
     <string name="fg_managed_by_fugueti">Spravované Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Kanál zablokoval Google</string>
+    <string name="fg_feed_blocked_by_google_warning">Kanál sa neotvára, pretože najnovšia aplikácia Google už s aplikáciou Fugueti Feed nefunguje. Klepnutím zobrazíte podrobnosti.</string>
+    <string name="fg_feed_blocked_by_google_description">Najnovšia aplikácia Google už svoj kanál aplikácii Fugueti Feed neposkytuje. Klepnutím zobrazíte podrobnosti.</string>
 </resources>

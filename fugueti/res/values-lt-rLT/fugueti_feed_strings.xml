@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">Sklaidos kanalas įjungtas, bet programa „Fugueti Feed“ neįdiegta. Palieskite, kad atsisiųstumėte.</string>
     <string name="fg_restart_launcher">Iš naujo paleisti Fugueti</string>
     <string name="fg_managed_by_fugueti">Valdoma „Fugueti“</string>
+    <string name="fg_feed_blocked_by_google_label">„Google“ užblokavo sklaidos kanalą</string>
+    <string name="fg_feed_blocked_by_google_warning">Sklaidos kanalas neatsidaro, nes naujausia „Google“ programa nebeveikia su „Fugueti Feed“. Palieskite, kad sužinotumėte daugiau.</string>
+    <string name="fg_feed_blocked_by_google_description">Naujausia „Google“ programa nebeteikia savo sklaidos kanalo „Fugueti Feed“. Palieskite, kad sužinotumėte daugiau.</string>
 </resources>

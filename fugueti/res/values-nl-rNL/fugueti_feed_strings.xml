@@ -4,4 +4,7 @@
     <string name="fg_feed_bridge_missing_warning">De feed staat aan, maar de app Fugueti Feed is niet geïnstalleerd. Tik om hem te downloaden.</string>
     <string name="fg_restart_launcher">Fugueti opnieuw starten</string>
     <string name="fg_managed_by_fugueti">Beheerd door Fugueti</string>
+    <string name="fg_feed_blocked_by_google_label">Feed geblokkeerd door Google</string>
+    <string name="fg_feed_blocked_by_google_warning">De feed gaat niet open, omdat de nieuwste Google-app niet meer werkt met Fugueti Feed. Tik voor details.</string>
+    <string name="fg_feed_blocked_by_google_description">De nieuwste Google-app levert zijn feed niet meer aan Fugueti Feed. Tik voor details.</string>
 </resources>
