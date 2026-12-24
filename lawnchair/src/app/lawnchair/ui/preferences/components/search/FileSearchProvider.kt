@@ -27,6 +27,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.fugueti.util.declaresPermission
 import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
@@ -121,12 +122,17 @@ fun FileSearchProvider(
             val visualMediaAccessState by viewModel.visualMediaAccessState.collectAsStateWithLifecycle()
             val audioAccessState by viewModel.audioAccessState.collectAsStateWithLifecycle()
 
-            VisualMediaSetting(
-                accessState = visualMediaAccessState,
-                adapter = prefs.searchResultVisualMedia.getAdapter(),
-                onPermissionRequest = viewModel::refreshAccessStates,
-                alwaysEnabled = allFilesAccessAdapter.state.value && allFilesAccessState == FileAccessState.Full,
-            )
+            // Fugueti: the Play version does not declare photo and video access, so Android would
+            // refuse the request without asking.
+            val context = LocalContext.current
+            if (remember { context.declaresPermission(Manifest.permission.READ_MEDIA_IMAGES) }) {
+                VisualMediaSetting(
+                    accessState = visualMediaAccessState,
+                    adapter = prefs.searchResultVisualMedia.getAdapter(),
+                    onPermissionRequest = viewModel::refreshAccessStates,
+                    alwaysEnabled = allFilesAccessAdapter.state.value && allFilesAccessState == FileAccessState.Full,
+                )
+            }
             GenericAccessSetting(
                 adapter = prefs.searchResultAudio.getAdapter(),
                 requiredPermission = android.Manifest.permission.READ_MEDIA_AUDIO,

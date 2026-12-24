@@ -12,6 +12,7 @@ import android.os.Process
 import android.util.Log
 import app.fugueti.backup.SafeXml
 import app.fugueti.gestures.engine.GestureKind
+import app.fugueti.util.ExtendedLaunchFlags
 import app.lawnchair.gestures.config.GestureHandlerConfig
 import app.lawnchair.gestures.handlers.OpenAppTarget
 import app.lawnchair.preferences2.PreferenceManager2
@@ -84,7 +85,8 @@ object NovaGestureImporter {
         val separator = value.indexOf(LABEL_SEPARATOR)
         if (separator < 0) return null
         val label = value.substring(0, separator).trim()
-        val intent = runCatching { Intent.parseUri(value.substring(separator + 1), 0) }.getOrNull()
+        val uri = ExtendedLaunchFlags.remove(value.substring(separator + 1))
+        val intent = runCatching { Intent.parseUri(uri, 0) }.getOrNull()
             ?: return null
         intent.sourceBounds = null
 

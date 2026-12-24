@@ -53,6 +53,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
 
+import app.fugueti.util.ExtendedLaunchFlags;
+
 import com.android.launcher3.Flags;
 import com.android.launcher3.InvariantDeviceProfile;
 import com.android.launcher3.LauncherAppState;
@@ -234,7 +236,8 @@ public class RestoreDbTask {
      *   3. If the user serial for any restored profile is different than that of the previous
      *      device, update the entries to the new profile id.
      *   4. If restored from a single display backup, remove gaps between screenIds
-     *   5. Override shortcuts that need to be replaced.
+     *   5. Fugueti: Remove the launch flags that older Android versions cannot read.
+     *   6. Override shortcuts that need to be replaced.
      *
      * @return number of items deleted
      */
@@ -335,6 +338,10 @@ public class RestoreDbTask {
         if (LauncherPrefs.get(context).get(RESTORE_DEVICE) != TYPE_MULTI_DISPLAY) {
             removeScreenIdGaps(db);
         }
+
+        // Fugueti: Android 14 and older cannot read an intent with these flags, and the loader
+        // would delete the icon.
+        ExtendedLaunchFlags.removeFromFavorites(db);
 
         // Override shortcuts
         maybeOverrideShortcuts(context, controller, db, myProfileId);

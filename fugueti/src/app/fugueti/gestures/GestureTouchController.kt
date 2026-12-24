@@ -53,6 +53,10 @@ class GestureTouchController(
     /** Fugueti: the touch started on a paged dock, whose pager owns horizontal swipes. */
     private var downOnPagedDock = false
 
+    /** The touch started on an icon with its own swipe up/down or left/right action. */
+    private var iconOwnsVertical = false
+    private var iconOwnsHorizontal = false
+
     /** Event time of the ACTION_DOWN that started the current touch. */
     private var touchDownTime = Long.MIN_VALUE
 
@@ -86,6 +90,15 @@ class GestureTouchController(
         }
         computeHorizontalEdges()
         downOnPagedDock = isOnPagedDock(ev)
+        iconOwnsVertical = isOnIconWithSwipe(ev, vertical = true)
+        iconOwnsHorizontal = isOnIconWithSwipe(ev, vertical = false)
+    }
+
+    private fun isOnIconWithSwipe(ev: MotionEvent, vertical: Boolean): Boolean {
+        val workspace = launcher.workspace ?: return false
+        val coord = floatArrayOf(ev.x, ev.y)
+        launcher.dragLayer.mapCoordInSelfToDescendant(workspace, coord)
+        return workspace.isTouchOnIconWithSwipeGesture(coord[0], coord[1], vertical)
     }
 
     private fun isOnPagedDock(ev: MotionEvent): Boolean {
@@ -96,7 +109,7 @@ class GestureTouchController(
     private fun process(ev: MotionEvent) {
         val sample = MotionEventAdapter.toSample(ev) ?: return
         val result = recognizer.onTouch(sample)
-        if (!intercepting) intercepting = shouldIntercept()
+        if (!intercepting) intercepting = shouldIntercept(result)
         if (Log.isLoggable(TAG, Log.DEBUG)) {
             Log.d(TAG, "${sample.action} n=${sample.pointerCount} phase=${recognizer.phase} dir=${recognizer.oneFingerDirection()} intercept=$intercepting result=$result")
         }
@@ -104,8 +117,14 @@ class GestureTouchController(
         if (sample.action == TouchAction.UP || sample.action == TouchAction.CANCEL) intercepting = false
     }
 
-    private fun shouldIntercept(): Boolean {
+    /** [result] is the gesture the current event completed, if any. */
+    private fun shouldIntercept(result: GestureKind?): Boolean {
         val r = recognizer
+        // A fast stroke can go from inside the slop to a complete gesture in a single event, so
+        // isSecondTapDragging() was never true.
+        if (result == GestureKind.DOUBLE_TAP_SWIPE_UP || result == GestureKind.DOUBLE_TAP_SWIPE_DOWN) {
+            return bothTapsOnEmptySpace() && gestures.isConfigured(result)
+        }
         if (r.phase == GestureRecognizer.Phase.TWO_FINGERS) {
             return GestureKind.entries.any { it.isMultiTouch && gestures.isConfigured(it) }
         }
@@ -114,12 +133,27 @@ class GestureTouchController(
                 (gestures.isConfigured(GestureKind.DOUBLE_TAP_SWIPE_UP) || gestures.isConfigured(GestureKind.DOUBLE_TAP_SWIPE_DOWN))
         }
         return when (r.oneFingerDirection()) {
-            Direction.UP -> isCustom(GestureKind.SWIPE_UP, GestureHandlerConfig.OpenAppDrawer)
-            Direction.DOWN -> isCustom(GestureKind.SWIPE_DOWN, GestureHandlerConfig.OpenNotifications)
-            Direction.LEFT -> !downOnPagedDock && canSwipeLeft && gestures.isConfigured(GestureKind.SWIPE_LEFT)
-            Direction.RIGHT -> !downOnPagedDock && canSwipeRight && gestures.isConfigured(GestureKind.SWIPE_RIGHT)
+            Direction.UP -> ownsSwipe(GestureKind.SWIPE_UP)
+            Direction.DOWN -> ownsSwipe(GestureKind.SWIPE_DOWN)
+            Direction.LEFT -> ownsSwipe(GestureKind.SWIPE_LEFT)
+            Direction.RIGHT -> ownsSwipe(GestureKind.SWIPE_RIGHT)
             null -> false
         }
+    }
+
+    /** Whether a one finger swipe that started where this touch did is ours and not another view's. */
+    private fun ownsSwipe(kind: GestureKind): Boolean = when (kind) {
+        GestureKind.SWIPE_UP -> !iconOwnsVertical && isCustom(kind, GestureHandlerConfig.OpenAppDrawer)
+
+        GestureKind.SWIPE_DOWN -> !iconOwnsVertical && isCustom(kind, GestureHandlerConfig.OpenNotifications)
+
+        GestureKind.SWIPE_LEFT ->
+            !iconOwnsHorizontal && !downOnPagedDock && canSwipeLeft && gestures.isConfigured(kind)
+
+        GestureKind.SWIPE_RIGHT ->
+            !iconOwnsHorizontal && !downOnPagedDock && canSwipeRight && gestures.isConfigured(kind)
+
+        else -> false
     }
 
     /**
@@ -134,10 +168,11 @@ class GestureTouchController(
     private fun dispatch(kind: GestureKind) {
         val allowed = when (kind) {
             // One finger swipes only fire when we owned the touch, otherwise the workspace (page
-            // scroll) or a native controller already reacted to it.
+            // scroll) or a native controller already reacted to it. The touch is taken by its first
+            // direction and may end in another one, so the swipe it became is checked again.
             GestureKind.SWIPE_UP, GestureKind.SWIPE_DOWN,
             GestureKind.SWIPE_LEFT, GestureKind.SWIPE_RIGHT,
-            -> intercepting
+            -> intercepting && ownsSwipe(kind)
 
             GestureKind.DOUBLE_TAP -> bothTapsOnEmptySpace()
 

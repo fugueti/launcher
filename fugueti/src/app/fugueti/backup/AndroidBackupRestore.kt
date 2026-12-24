@@ -42,6 +42,13 @@ object AndroidBackupRestore {
     private const val STAGED = "staged"
     private const val ACCEPTED = "accepted"
 
+    /** The first run's files are gone: a retry must not delete the restored ones already moved. */
+    private const val CLEARED = "cleared"
+
+    /** How many starts have tried to apply the accepted restore. */
+    private const val ATTEMPTS = "attempts"
+    private const val MAX_ATTEMPTS = 3
+
     /** Files and folders under the data dir that Android's backup brings (see backupscheme.xml). */
     private val RESTORED_PATHS = listOf(
         PREFS_XML,
@@ -173,12 +180,15 @@ object AndroidBackupRestore {
             .remove(RestoreDbTask.APPWIDGET_IDS)
             .remove(RestoreDbTask.APPWIDGET_OLD_IDS)
             .commit()
-        dir(context).deleteRecursively()
+        deleteStaged(dir(context))
     }
 
     /**
      * Runs in `LawnchairApp.attachBaseContext` of the main process, before any provider, database
      * or preference of this process is opened. Puts an accepted Android restore back in place.
+     *
+     * The staged files are the only copy of the backup, so they are kept until everything is in
+     * place. If this fails or the process is killed halfway, the next start goes on from there.
      */
     @JvmStatic
     fun applyIfAccepted(context: Context) {
@@ -188,25 +198,44 @@ object AndroidBackupRestore {
         // whether rename fell back to copying (staging is on the same volume, so it should not).
         val start = SystemClock.elapsedRealtime()
         copiedPaths = 0
+        val moved = mutableListOf<String>()
+        fun moveIn(rel: String) {
+            move(File(dir, rel), File(context.dataDir, rel))
+            moved += rel
+        }
         try {
+            val attempts = File(dir, ATTEMPTS)
+            val previous = attempts.takeIf { it.exists() }?.readText()?.trim()?.toIntOrNull() ?: 0
+            if (previous >= MAX_ATTEMPTS) {
+                Log.e(TAG, "giving up on the Android restore after $previous attempts")
+                deleteStaged(dir)
+                return
+            }
+            attempts.writeText((previous + 1).toString())
+
             val prefs = context.getSharedPreferences(LauncherFiles.SHARED_PREFERENCES_KEY, Context.MODE_PRIVATE)
             // Written by AppWidgetsRestoredReceiver after staging, into the live preferences.
             val widgetIds = prefs.getString(RestoreDbTask.APPWIDGET_IDS, null)
             val oldWidgetIds = prefs.getString(RestoreDbTask.APPWIDGET_OLD_IDS, null)
 
             // The first run's databases, settings and files go; the restored ones come back.
-            restoredItems(context).filter { it != PREFS_XML }
-                .forEach { File(context.dataDir, it).deleteRecursively() }
-            File(dir, "databases").listFiles()?.forEach { move(it, File(databaseDir(context), it.name)) }
-            RESTORED_PATHS.filter { it != PREFS_XML }.forEach { rel ->
-                File(dir, rel).takeIf { it.exists() }?.let { move(it, File(context.dataDir, rel)) }
+            val cleared = File(dir, CLEARED)
+            if (!cleared.exists()) {
+                restoredItems(context).filter { it != PREFS_XML }
+                    .forEach { File(context.dataDir, it).deleteRecursively() }
+                cleared.writeText("")
             }
+            File(dir, "databases").listFiles()?.forEach { moveIn("databases/${it.name}") }
+            RESTORED_PATHS.filter { it != PREFS_XML && File(dir, it).exists() }.forEach { moveIn(it) }
 
             // Preferences: the restored ones, as Android's restore leaves them, plus what
             // RestoreDbTask.setPending writes.
             val stagedPrefs = File(dir, PREFS_XML)
-            val editor = prefs.edit().clear()
-            if (stagedPrefs.exists()) BackupStore.putPrefsFromXml(editor, stagedPrefs)
+            var editor = prefs.edit().clear()
+            if (!stagedPrefs.exists() || !BackupStore.putPrefsFromXml(editor, stagedPrefs)) {
+                // Nothing to replace them with: keep the first run's preferences.
+                editor = prefs.edit()
+            }
             if (widgetIds != null && oldWidgetIds != null) {
                 editor.putString(RestoreDbTask.APPWIDGET_IDS, widgetIds)
                 editor.putString(RestoreDbTask.APPWIDGET_OLD_IDS, oldWidgetIds)
@@ -216,16 +245,28 @@ object AndroidBackupRestore {
             context.getSharedPreferences(LauncherFiles.DEVICE_PREFERENCES_KEY, Context.MODE_PRIVATE).edit()
                 .putBoolean(RestoreDbTask.FIRST_LOAD_AFTER_RESTORE_KEY, true)
                 .commit()
+            deleteStaged(dir)
             Log.d(
                 TAG,
                 "Android restore applied in ${SystemClock.elapsedRealtime() - start} ms, " +
                     "$copiedPaths path(s) copied instead of renamed",
             )
         } catch (t: Throwable) {
-            Log.e(TAG, "applying the Android restore failed", t)
-        } finally {
-            dir.deleteRecursively()
+            Log.e(TAG, "applying the Android restore failed, trying again at the next start", t)
+            // This process goes on and would open the restored files without RestoreDbTask, so they
+            // go back aside. The next start then clears whatever this run creates.
+            runCatching {
+                moved.forEach { move(File(context.dataDir, it), File(dir, it)) }
+                File(dir, CLEARED).delete()
+            }.onFailure { Log.e(TAG, "could not put the restored files aside", it) }
         }
+    }
+
+    /** The marks go first: a half deleted folder must be neither asked about nor applied again. */
+    private fun deleteStaged(dir: File) {
+        File(dir, STAGED).delete()
+        File(dir, ACCEPTED).delete()
+        dir.deleteRecursively()
     }
 
     /** `DeviceGridState`'s device type in the restored preferences (what setPending stores). */

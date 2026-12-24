@@ -126,7 +126,7 @@ class GestureController(private val launcher: LawnchairLauncher) {
         if (config is GestureHandlerConfig.NoOp) return
         val withHaptic = hapticsEnabled
         launcher.lifecycleScope.launch {
-            config.createHandler(launcher).onTrigger(launcher)
+            config.createHandler(launcher).run(launcher)
             if (withHaptic) {
                 mMSDLPlayerWrapper.playToken(MSDLToken.SWIPE_THRESHOLD_INDICATOR)
             }
@@ -154,7 +154,7 @@ class GestureController(private val launcher: LawnchairLauncher) {
     fun handle(handler: GestureHandlerConfig) {
         launcher.lifecycleScope.launch {
             val handler = handler.createHandler(launcher)
-            handler.onTrigger(launcher)
+            handler.run(launcher)
         }
     }
 
@@ -185,7 +185,7 @@ class GestureController(private val launcher: LawnchairLauncher) {
             if (handler is NoOpGestureHandler) {
                 return@launch
             }
-            handler.onTrigger(launcher)
+            handler.run(launcher)
             if (withHaptic) {
                 mMSDLPlayerWrapper.playToken(MSDLToken.SWIPE_THRESHOLD_INDICATOR)
             }

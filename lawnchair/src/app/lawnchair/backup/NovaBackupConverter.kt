@@ -1,8 +1,10 @@
 // Modified by Fugueti Launcher contributors (2026): see the "Fugueti" comments below.
 package app.lawnchair.backup
 
+import app.fugueti.backup.RestoredDb
 import app.fugueti.nova.NovaGestureImporter
 import app.fugueti.nova.NovaSettingsImporter
+import app.fugueti.util.ExtendedLaunchFlags
 import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherApps
@@ -148,19 +150,29 @@ class NovaBackupConverter(
         try {
             extractFromZip(uri, tempDir, setOf(NOVA_DB, NOVA_XML))
 
-            // Fugueti: bring Nova's home screen gestures along
-            val novaXmlFile = File(tempDir, NOVA_XML)
-            if (novaXmlFile.exists()) {
-                NovaGestureImporter.apply(context, NovaGestureImporter.parse(novaXmlFile))
-                // Fugueti: and the settings Fugueti has too (labels, icon sizes, drawer...)
-                NovaSettingsImporter.apply(context, NovaSettingsImporter.parse(novaXmlFile))
-            }
-
+            // Fugueti: everything that can fail runs first, while nothing has changed yet.
             val novaDbFile = File(tempDir, NOVA_DB)
             require(novaDbFile.exists()) { "Missing $NOVA_DB" }
-
             val stagedDbFile = File(tempDir, NOVA_WORKSPACE_DB)
             val importedDeepShortcuts = createRestoredDb(novaDbFile, stagedDbFile)
+            val novaXmlFile = File(tempDir, NOVA_XML)
+            require(novaXmlFile.exists()) { "Missing $NOVA_XML" }
+            val gestures = NovaGestureImporter.parse(novaXmlFile)
+            val settings = NovaSettingsImporter.parse(novaXmlFile)
+            RestoredDb.prepare(context, stagedDbFile)
+
+            // Fugueti: staged like a backup restore (see docs/backup-restore.md). The next process
+            // moves restored.db in place of the grid's database and runs RestoreDbTask on it.
+            // Taking it here instead left this process's model, still on the old grid, writing the
+            // old grid state back before the restart, and the next start "migrated" the old
+            // layout over Nova's.
+            RestoredDb.publish(context)
+
+            // From here on the import always gets to the end; a part that fails is left out.
+            // Nova's home screen gestures and the settings Fugueti has too (labels, icon sizes,
+            // drawer...)
+            applyPart("gestures") { NovaGestureImporter.apply(context, gestures) }
+            applyPart("settings") { NovaSettingsImporter.apply(context, settings) }
 
             val columns = info.columns
             val rows = info.rows
@@ -187,26 +199,17 @@ class NovaBackupConverter(
             }
             writeGridToLawnchairPrefs(info)
 
-            // Fugueti: staged like a backup restore (see docs/backup-restore.md). The next process
-            // moves restored.db in place of the grid's database and runs RestoreDbTask on it.
-            // Taking it here instead left this process's model, still on the old grid, writing the
-            // old grid state back before the restart, and the next start "migrated" the old
-            // layout over Nova's.
-            val restoredDbFile = context.getDatabasePath(LawnchairBackup.RESTORED_DB_FILE_NAME)
-            restoredDbFile.parentFile?.mkdirs()
-            context.getDatabasePath(LawnchairBackup.RESTORED_DB_OWNER_FILE_NAME)
-                .writeText(android.os.Process.myPid().toString())
-            stagedDbFile.copyTo(restoredDbFile, overwrite = true)
-
-            pinImportedDeepShortcuts(importedDeepShortcuts)
-        } catch (t: Throwable) {
-            // Fugueti: a failed import must not leave restored.db to be applied at a later start.
-            context.getDatabasePath(LawnchairBackup.RESTORED_DB_FILE_NAME).parentFile?.listFiles()
-                ?.filter { it.name.startsWith(LawnchairBackup.RESTORED_DB_FILE_NAME) }
-                ?.forEach { it.delete() }
-            throw t
+            applyPart("shortcuts") { pinImportedDeepShortcuts(importedDeepShortcuts) }
         } finally {
             tempDir.deleteRecursively()
+        }
+    }
+
+    private inline fun applyPart(name: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (t: Throwable) {
+            Log.e(TAG, "Nova import: $name failed", t)
         }
     }
 
@@ -369,7 +372,8 @@ class NovaBackupConverter(
                  *           Check folder with intent: #Intent;component=com.teslacoilsw.launcher/FOLDER%3A-20X;end
                  *           X being category ID that are defined in drawer_group table
                  */
-                val rawIntent = getStringOrNull(cursor, NOVA_COL_INTENT)
+                // Fugueti: Android 14 and older cannot read an intent with these flags.
+                val rawIntent = getStringOrNull(cursor, NOVA_COL_INTENT)?.let(ExtendedLaunchFlags::remove)
                 val importedDeepShortcut = if (itemType == Favorites.ITEM_TYPE_DEEP_SHORTCUT) {
                     parseNovaDeepShortcut(rawIntent)?.also { shortcut ->
                         importedDeepShortcuts.getOrPut(shortcut.packageName) { mutableSetOf() }

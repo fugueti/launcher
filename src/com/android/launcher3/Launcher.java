@@ -132,6 +132,7 @@ import android.os.Process;
 import android.os.SystemClock;
 import android.os.Trace;
 import android.os.UserHandle;
+import android.os.UserManager;
 import android.text.TextUtils;
 import android.text.method.TextKeyListener;
 import android.util.FloatProperty;
@@ -2303,6 +2304,13 @@ public class Launcher extends StatefulActivity<LauncherState>
                 ? null
                 : mAppWidgetManager.findProvider(info.providerName, info.user);
         if (provider == null) {
+            // Android lists no widgets for a locked user or profile, so this does not say that the
+            // app is gone. The item stays, and gets a new id when the home screen loads again.
+            if (info.user != null && !getSystemService(UserManager.class).isUserUnlocked(info.user)) {
+                FileLog.w(TAG, "Widget id " + appWidgetId + " of " + info.providerName
+                        + " was dropped while its user is locked; keeping the item");
+                return;
+            }
             getWorkspace().removeWidget(appWidgetId);
             return;
         }

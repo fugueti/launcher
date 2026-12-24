@@ -3,23 +3,27 @@ package app.lawnchair.backup.ui
 import android.app.Application
 import android.net.Uri
 import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.lawnchair.backup.NovaBackupConverter
 import app.lawnchair.backup.NovaBackupConverter.NovaBackupInfo
+import app.lawnchair.util.restartLauncher
+import com.android.launcher3.R
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal class RestoreNovaBackupViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
 
     sealed interface Event {
-        data object RestoreSuccess : Event
         data object RestoreError : Event
     }
 
@@ -66,8 +70,14 @@ internal class RestoreNovaBackupViewModel(
         viewModelScope.launch {
             _state.value = state.copy(isRestoring = true)
             try {
-                converter.convertAndRestore(state.info)
-                _events.send(Event.RestoreSuccess)
+                // Fugueti: not cancelled once started, and restarted from here even if the screen
+                // is gone: a half done import would leave Nova's settings on the old home screen.
+                withContext(NonCancellable) {
+                    converter.convertAndRestore(state.info)
+                    val context = getApplication<Application>()
+                    Toast.makeText(context, R.string.backup_restore_success, Toast.LENGTH_SHORT).show()
+                    restartLauncher(context)
+                }
             } catch (t: Throwable) {
                 Log.e("RestoreNovaBackup", "failed to restore Nova backup", t)
                 _state.value = state.copy(isRestoring = false)

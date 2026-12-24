@@ -93,7 +93,15 @@ is clockwise.
 * Intercepts the gesture when: (a) a second finger lands and some two finger gesture is configured;
   (b) it is the second tap of a double tap that started to slide; (c) it is a one finger swipe whose
   action is not the native one (same rule as Lawnchair: swipe up still opens the drawer with the
-  original animation when that is the chosen action).
+  original animation when that is the chosen action). One finger swipes are left alone on an icon
+  that has its own swipe action on that axis.
+* The touch is taken by the first direction past the slop. When it ends, the swipe it became goes
+  through the same rules again (page edge, paged dock, icon, native action).
+* Actions run through `GestureHandler.run`, never `onTrigger` directly: an exception in an action
+  would close the launcher (hit on 2026-12-23 on Google Play's internal test, with gestures imported
+  from Nova for apps that `LauncherApps.startMainActivity` refused). Test actions that cannot run,
+  and test gestures on the release build too, not only on the debug one.
+* A third finger is ignored, also when it lifts (`TouchSample.liftedId`).
 * Once a gesture is recognized it calls `GestureController.trigger(kind)`, which resolves the action
   and vibrates.
 

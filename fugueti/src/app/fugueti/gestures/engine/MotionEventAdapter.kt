@@ -45,6 +45,8 @@ object MotionEventAdapter {
         }
         sample.action = action
         sample.timeMs = ev.eventTime
+        sample.liftedId =
+            if (action == TouchAction.POINTER_UP) ev.getPointerId(ev.actionIndex) else TouchSample.NO_ID
         return sample
     }
 }

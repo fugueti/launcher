@@ -11,7 +11,9 @@ import android.content.SharedPreferences
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.sqlite.db.SupportSQLiteDatabase
 import app.fugueti.prefs.AtAGlanceDefaultMigration
 import app.fugueti.prefs.NowPlayingDefaultMigration
 import app.lawnchair.data.AppDatabase
@@ -79,14 +81,32 @@ object BackupStore {
 
     // region restore
 
-    /** Writes an extra file entry (`files/<dir>/<name>`) back to the files dir. */
-    fun restoreExtraFile(context: Context, entryName: String, input: InputStream) {
+    /**
+     * Extracts an extra file entry (`files/<dir>/<name>`) to [stagingDir], where
+     * [applyExtraFiles] takes it from.
+     */
+    fun stageExtraFile(stagingDir: File, entryName: String, input: InputStream) {
         val parts = entryName.removePrefix(FILES_PREFIX).split('/')
         if (parts.size != 2 || parts[0] !in EXTRA_DIRS) return
         val name = parts[1]
         if (name.isEmpty() || name == "." || name == "..") return
-        val dir = File(context.filesDir, parts[0]).apply { mkdirs() }
+        val dir = File(File(stagingDir, FILES_PREFIX), parts[0]).apply { mkdirs() }
         File(dir, name).outputStream().use { input.copyTo(it) }
+    }
+
+    /** Moves the files of [stageExtraFile] to the files dir, replacing those with the same name. */
+    fun applyExtraFiles(context: Context, stagingDir: File) {
+        EXTRA_DIRS.forEach { dir ->
+            File(File(stagingDir, FILES_PREFIX), dir).listFiles().orEmpty().forEach { file ->
+                val target = File(File(context.filesDir, dir).apply { mkdirs() }, file.name)
+                if (!file.renameTo(target)) file.copyTo(target, overwrite = true)
+            }
+        }
+    }
+
+    /** Throws if [xmlFile] exists and [applySharedPrefs] could not read it. */
+    fun requireReadablePrefs(xmlFile: File) {
+        if (xmlFile.exists()) SafeXml.parse(xmlFile)
     }
 
     /** Replaces the launcher's SharedPreferences with the values of a backed up prefs XML. */
@@ -131,27 +151,29 @@ object BackupStore {
         }.onFailure { Log.w(TAG, "Skipping pref $name", it) }
     }
 
-    /**
-     * Replaces Fugueti's DataStore settings with the ones of a backed up `.preferences_pb`.
-     * Returns the names of the settings the backup has (a setting left at its default is not
-     * saved, so it is missing).
-     */
-    suspend fun applyDataStore(context: Context, pbFile: File): Set<String> {
-        if (!pbFile.exists()) return emptySet()
+    /** The settings of a backed up `.preferences_pb`; null if there is none, throws if unreadable. */
+    suspend fun readDataStore(pbFile: File): Preferences? {
+        if (!pbFile.exists()) return null
         val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
         try {
-            val restored = PreferenceDataStoreFactory.create(scope = scope, produceFile = { pbFile }).data.first()
-            PreferenceManager2.getInstance(context).preferencesDataStore.edit { prefs ->
-                prefs.clear()
-                prefs += restored
-            }
-            return restored.asMap().keys.map { it.name }.toSet()
-        } catch (t: Throwable) {
-            Log.w(TAG, "Unreadable settings backup", t)
-            return emptySet()
+            return PreferenceDataStoreFactory.create(scope = scope, produceFile = { pbFile }).data.first()
         } finally {
             scope.cancel()
         }
+    }
+
+    /**
+     * Replaces Fugueti's DataStore settings with [restored] (see [readDataStore]). Returns the
+     * names of the settings the backup has (a setting left at its default is not saved, so it is
+     * missing).
+     */
+    suspend fun applyDataStore(context: Context, restored: Preferences?): Set<String> {
+        if (restored == null) return emptySet()
+        PreferenceManager2.getInstance(context).preferencesDataStore.edit { prefs ->
+            prefs.clear()
+            prefs += restored
+        }
+        return restored.asMap().keys.map { it.name }.toSet()
     }
 
     /** Lawnchair's own builds have 10 digit version codes (16_00_02_01_00); Fugueti's have 8. */
@@ -214,12 +236,7 @@ object BackupStore {
                     db.execSQL("DELETE FROM main.`$table`")
                     db.execSQL("INSERT INTO main.`$table` ($list) SELECT $list FROM backup.`$table`")
                 }
-                val marker = "/files/wallpapers/"
-                db.execSQL(
-                    "UPDATE main.Wallpapers SET imagePath = ? || substr(imagePath, instr(imagePath, ?) + ?) " +
-                        "WHERE instr(imagePath, ?) > 0",
-                    arrayOf<Any>(File(context.filesDir, "wallpapers").path + "/", marker, marker.length, marker),
-                )
+                moveWallpaperPaths(db, File(context.filesDir, "wallpapers"))
                 db.setTransactionSuccessful()
             } finally {
                 db.endTransaction()
@@ -231,7 +248,27 @@ object BackupStore {
         }
     }
 
-    private fun columns(db: androidx.sqlite.db.SupportSQLiteDatabase, schema: String, table: String): List<String> {
+    /**
+     * Points the imported wallpaper rows at [wallpapersDir] and drops those that are not a plain
+     * file name inside it: the app deletes the file of a wallpaper it replaces, so a path from a
+     * backup must not lead anywhere else.
+     */
+    internal fun moveWallpaperPaths(db: SupportSQLiteDatabase, wallpapersDir: File) {
+        val marker = "/files/wallpapers/"
+        val dir = wallpapersDir.path + "/"
+        db.execSQL(
+            "UPDATE main.Wallpapers SET imagePath = ? || substr(imagePath, instr(imagePath, ?) + ?) " +
+                "WHERE instr(imagePath, ?) > 0",
+            arrayOf<Any>(dir, marker, marker.length, marker),
+        )
+        db.execSQL(
+            "DELETE FROM main.Wallpapers WHERE substr(imagePath, 1, ?) != ? " +
+                "OR instr(substr(imagePath, ?), '/') > 0 OR substr(imagePath, ?) IN ('', '.', '..')",
+            arrayOf<Any>(dir.length, dir, dir.length + 1, dir.length + 1),
+        )
+    }
+
+    private fun columns(db: SupportSQLiteDatabase, schema: String, table: String): List<String> {
         val result = mutableListOf<String>()
         runCatching {
             db.query("PRAGMA $schema.table_info(`$table`)").use { c ->

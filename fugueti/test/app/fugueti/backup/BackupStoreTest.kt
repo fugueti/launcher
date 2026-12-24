@@ -7,11 +7,15 @@
 package app.fugueti.backup
 
 import android.app.Application
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteOpenHelper
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.core.app.ApplicationProvider
 import com.android.launcher3.LauncherPrefs
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -69,15 +73,59 @@ class BackupStoreTest {
         assertTrue("files/customFonts/My Font.ttf" in entries)
 
         File(fonts, "My Font.ttf").delete()
-        BackupStore.restoreExtraFile(context, "files/customFonts/My Font.ttf", "font".byteInputStream())
+        val staging = File(context.cacheDir, "staging").apply { mkdirs() }
+        BackupStore.stageExtraFile(staging, "files/customFonts/My Font.ttf", "font".byteInputStream())
+        // Nothing live changes until the restore applies them.
+        assertFalse(File(fonts, "My Font.ttf").exists())
+        BackupStore.applyExtraFiles(context, staging)
         assertEquals("font", File(fonts, "My Font.ttf").readText())
 
         // Unknown folders and path tricks are ignored.
-        BackupStore.restoreExtraFile(context, "files/../evil.txt", "x".byteInputStream())
-        BackupStore.restoreExtraFile(context, "files/databases/evil.db", "x".byteInputStream())
-        BackupStore.restoreExtraFile(context, "files/customFonts/a/b.ttf", "x".byteInputStream())
+        BackupStore.stageExtraFile(staging, "files/../evil.txt", "x".byteInputStream())
+        BackupStore.stageExtraFile(staging, "files/databases/evil.db", "x".byteInputStream())
+        BackupStore.stageExtraFile(staging, "files/customFonts/a/b.ttf", "x".byteInputStream())
+        assertFalse(File(staging, "evil.txt").exists())
+        BackupStore.applyExtraFiles(context, staging)
         assertFalse(File(context.filesDir.parentFile, "evil.txt").exists())
         assertFalse(File(context.filesDir, "databases/evil.db").exists())
         assertFalse(File(fonts, "a/b.ttf").exists())
+    }
+
+    @Test
+    fun xmlWithADtdIsRefused() {
+        val xml = File.createTempFile("prefs", ".xml").apply {
+            writeText("<?xml version='1.0'?><!DOCTYPE map [<!ENTITY a \"b\">]><map><string name=\"x\">&a;</string></map>")
+        }
+        assertThrows(IllegalArgumentException::class.java) { BackupStore.requireReadablePrefs(xml) }
+    }
+
+    @Test
+    fun importedWallpapersStayInTheirFolder() {
+        val callback = object : SupportSQLiteOpenHelper.Callback(1) {
+            override fun onCreate(db: SupportSQLiteDatabase) =
+                db.execSQL("CREATE TABLE Wallpapers (id INTEGER PRIMARY KEY, imagePath TEXT NOT NULL)")
+
+            override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+        }
+        val helper = FrameworkSQLiteOpenHelperFactory().create(
+            SupportSQLiteOpenHelper.Configuration.builder(context).callback(callback).build(),
+        )
+        val db = helper.writableDatabase
+        listOf(
+            "/data/user/0/app.lawnchair/files/wallpapers/wallpaper_1.jpg",
+            "/data/user/0/app.lawnchair/files/wallpapers/../../databases/launcher.db",
+            "/data/user/0/app.lawnchair/files/wallpapers/..",
+            "/data/user/0/app.lawnchair/files/wallpapers/",
+            "/data/user/0/app.fugueti.launcher/databases/launcher.db",
+        ).forEach { db.execSQL("INSERT INTO Wallpapers (imagePath) VALUES (?)", arrayOf<Any>(it)) }
+
+        val dir = File(context.filesDir, "wallpapers")
+        BackupStore.moveWallpaperPaths(db, dir)
+
+        val paths = db.query("SELECT imagePath FROM Wallpapers").use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(0)) }
+        }
+        assertEquals(listOf(File(dir, "wallpaper_1.jpg").path), paths)
+        helper.close()
     }
 }

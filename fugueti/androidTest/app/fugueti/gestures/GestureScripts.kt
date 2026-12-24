@@ -67,6 +67,26 @@ object GestureScripts {
         }
     }
 
+    /** A pinch out during which a third finger touches the screen for a moment. */
+    fun pinchOutWithThirdFinger(cx: Float, cy: Float, unit: Float): List<Touch> {
+        val frames = script(GestureKind.PINCH_OUT, cx, cy, unit).single().frames.toMutableList()
+        val two = frames[1]
+        frames.add(2, Frame(two.points + (cx to cy + 3f * unit)))
+        frames.add(3, two)
+        return listOf(Touch(frames))
+    }
+
+    /** A double tap + swipe whose whole travel arrives in one event. */
+    fun instantDoubleTapSwipeUp(cx: Float, cy: Float, unit: Float): List<Touch> =
+        listOf(tap(cx, cy + 2.5f * unit), line(cx, cy + 2.5f * unit, cx, cy - 2.5f * unit, steps = 1))
+
+    fun swipeDown(cx: Float, cy: Float, unit: Float): List<Touch> = listOf(line(cx, cy, cx, cy + 5f * unit))
+
+    /** Starts downwards, just past the touch slop, and ends as a swipe up. */
+    fun downThenUp(cx: Float, cy: Float, unit: Float): List<Touch> = listOf(
+        Touch(line(cx, cy, cx, cy + unit, steps = 4).frames + line(cx, cy + unit, cx, cy - 5f * unit).frames.drop(1)),
+    )
+
     private fun pair(ax: Float, ay: Float, bx: Float, by: Float) = listOf(ax to ay, bx to by)
 
     private fun rotate(cx: Float, cy: Float, r: Float, degrees: Double): List<Pair<Float, Float>> {
@@ -112,6 +132,11 @@ object GestureScripts {
                     count > previousCount -> {
                         // Pointer joins: emit POINTER_DOWN with the new pointer index.
                         inject(event(downTime, MotionEvent.ACTION_POINTER_DOWN or (previousCount shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), frame.points))
+                    }
+
+                    count < previousCount -> {
+                        // The last finger lifts; it is still listed in its own POINTER_UP.
+                        inject(event(downTime, MotionEvent.ACTION_POINTER_UP or (count shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), last))
                     }
 
                     else -> inject(event(downTime, MotionEvent.ACTION_MOVE, frame.points))

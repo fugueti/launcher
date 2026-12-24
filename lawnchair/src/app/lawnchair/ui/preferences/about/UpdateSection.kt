@@ -108,7 +108,11 @@ fun UpdateSection(
                 val currentMajor = comparison?.first?.getOrNull(0) ?: 0
                 val apkMajor = comparison?.second?.getOrNull(0) ?: 0
                 AlertDialog(
-                    onDismissRequest = { showMajorDialog = false },
+                    // Fugueti: same as Cancel, otherwise the install button did not come back.
+                    onDismissRequest = {
+                        showMajorDialog = false
+                        onDismissMajorUpdate(updateState.file)
+                    },
                     title = { Text(stringResource(R.string.major_update_label)) },
                     text = { Text(stringResource(R.string.major_update_description, "$currentMajor", "$apkMajor")) },
                     icon = { Icon(Icons.Rounded.Warning, null) },

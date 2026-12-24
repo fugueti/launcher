@@ -32,11 +32,16 @@ process and starts a new one.
 In the running process it must **not** touch the home screen databases: the launcher has them
 open. It only:
 
-1. extracts the zip; `launcher.db` is copied to `restored.db`, next to `restored.db.owner` holding
-   this process's id (this process must not take it: it is killed by the restart, and if it
-   opened the database in its last milliseconds it lost `RestoreDbTask`'s work). If anything
-   fails, `restored.db*` is deleted so it is not applied at a later start;
-2. replaces the SharedPreferences and the DataStore (`BackupStore.applySharedPrefs`,
+1. extracts the zip to the cache folder and checks everything that can fail while nothing has
+   changed yet: the prefs XML and the DataStore are read, `launcher.db` must exist and pass
+   `quick_check`, and it is copied to `restored.db.tmp` (`RestoredDb.prepare`). An error here
+   leaves the setup as it was. Then `RestoredDb.publish` renames it to `restored.db`, next to
+   `restored.db.owner` holding this process's id (this process must not take it: it is killed by
+   the restart, and if it opened the database in its last milliseconds it lost `RestoreDbTask`'s
+   work);
+2. **from here on it always gets to the end**: a part that fails is logged and left out, and
+   `restored.db` is never deleted, because the preferences already belong to the backup. The view
+   model runs it as `NonCancellable` and restarts the launcher itself. It replaces the SharedPreferences and the DataStore (`BackupStore.applySharedPrefs`,
    `applyDataStore`) and imports the app database;
 3. writes the backup's grid: `DeviceGridState(info.gridState).writeToPrefs`, the grid prefs from
    `info.gridState` (`applyBackupGrid`, needed for backups without grid prefs) and `DB_FILE` =
@@ -63,15 +68,16 @@ it means the previous layout is gone if the restart never happens.
 
 `NovaBackupConverter.convertAndRestore` (`RestoreNovaBackupScreen`) runs on `Dispatchers.IO`:
 
+0. `nova.db` is converted and `nova.xml` parsed first, while nothing has changed; the database is
+   then staged exactly like a backup restore (`RestoredDb`), and the rest always gets to the end;
 1. `NovaGestureImporter` and `NovaSettingsImporter` apply Nova's gestures and settings
    (`nova.xml`: icon sizes, labels, drawer, search bars, status bar, rotation, ...). Nova's home
    search bar `NONE` turns the dock search bar off; any other placement turns it back on if it
    was off;
-2. Nova's `nova.db` is converted into a launcher database, and Nova's grid is written (with
-   `commit`) to the grid prefs, `DeviceGridState` and `DB_FILE` (`putSync`) and the IDP;
-3. the database is staged exactly like a backup restore: `restored.db` with `restored.db.owner`
-   (this process); imported deep shortcuts are pinned; the launcher restarts and the next process
-   takes `restored.db` as above.
+2. Nova's grid is written (with `commit`) to the grid prefs, `DeviceGridState` and `DB_FILE`
+   (`putSync`) and the IDP;
+3. imported deep shortcuts are pinned; the launcher restarts and the next process takes
+   `restored.db` as above.
 
 Taking `restored.db` in the importing process (`reopenDb`) was tried: the model of that process
 was still on the old grid and wrote the old grid state back in its last moments, so the next start
@@ -106,6 +112,10 @@ first. Instead (`AndroidBackupRestore`):
    the restored ones (keeping the live `appwidget_ids` / `appwidget_old_ids`) and writes what
    `setPending` would have: `restored_task_pending` (device type of the backup) and
    `first_load_after_restore`. From there it is the stock Android restore (`RestoreDbTask`).
+   The folder is the only copy of the backup, so it is deleted only at the end. `cleared` marks
+   that the first run's files are gone, so a start after a kill does not delete restored files
+   that were already moved. After an error the moved files go back to the folder and the next
+   start tries again, up to 3 times (`attempts`).
 
 Test: `adb shell bmgr backupnow <pkg>`, `adb uninstall` and `adb install` (Android restores at
 install), open the launcher; check both answers, that the backup's widgets come back after
@@ -117,6 +127,11 @@ Restore and that Fugueti's settings (e.g. a gesture) come back too.
   first-screen broadcast with archiving extras read `mInstallingPkgsCached`, which is only filled
   on Android 15+, and crashed on every start. `LoaderTask` now skips those extras when it is null.
   Run the restore test on an Android 14 emulator too, not only on the Pixel.
+- **`extendedLaunchFlags` in saved intents** (hit on 2026-12-23, Android 14 and 8): recent Android
+  versions write this key into intents, Nova saves them as they are, and `Intent.parseUri` of
+  Android 14 and older refuses the whole intent, so the loader deleted the icons (1 of 10 left).
+  `ExtendedLaunchFlags` drops the key in `NovaBackupConverter`, `NovaGestureImporter` and
+  `RestoreDbTask.sanitizeDB` (backups of a home screen imported from Nova before the fix).
 - **Never replace or delete a database file the running launcher has open.** Its next write fails
   with `SQLITE_READONLY_DBMOVED` and the loader crashes. Stage as `restored.db`; move it in place
   only from the next process (the owner file keeps the restoring one from taking it), never from a
@@ -178,6 +193,7 @@ Backups to cover (keep copies in the phone's `/sdcard/tmp`):
 | Fugueti backup of the default grid (no grid prefs) | grid only in `info.pb` |
 | Backup made by Lawnchair (e.g. 4 x 5, 4 dock icons) | another app's backup, no Fugueti settings |
 | Nova backup with the drawer search bar set (TOP/NONE) | settings that reload the launcher during the import |
+| Nova backup made on Android 16, imported on Android 14 | intent flags that older versions cannot read |
 | Nova backup with `searchbar_placement` NONE / DOCK_BELOW_ICONS | home search bar mapping |
 
 For each restore check:

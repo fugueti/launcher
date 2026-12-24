@@ -41,7 +41,6 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.preferences.navigation.RestoreNovaBackup
 import app.lawnchair.util.BackHandler
-import app.lawnchair.util.restartLauncher
 import com.android.launcher3.R
 import java.util.Base64
 import kotlinx.coroutines.flow.Flow
@@ -182,12 +181,6 @@ private fun CollectEvents(events: Flow<Event>) {
     LaunchedEffect(Unit) {
         events.collect { event ->
             when (event) {
-                is Event.RestoreSuccess -> {
-                    Toast.makeText(context, R.string.backup_restore_success, Toast.LENGTH_SHORT)
-                        .show()
-                    restartLauncher(context)
-                }
-
                 is Event.RestoreError -> {
                     Toast.makeText(context, R.string.backup_restore_error, Toast.LENGTH_SHORT)
                         .show()

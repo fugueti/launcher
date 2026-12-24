@@ -108,7 +108,9 @@ class WallpaperService @Inject constructor(
     }
 
     private fun deleteWallpaperFile(imagePath: String) {
-        val file = File(imagePath)
+        val file = File(imagePath).canonicalFile
+        // Fugueti: a row can come from a backup, never delete anything outside the wallpapers folder.
+        if (file.parentFile != File(context.filesDir, "wallpapers").canonicalFile) return
         if (file.exists()) {
             file.delete()
         }

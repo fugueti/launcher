@@ -3,16 +3,22 @@ package app.lawnchair.backup.ui
 import android.app.Application
 import android.net.Uri
 import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import app.lawnchair.backup.LawnchairBackup
+import app.lawnchair.util.restartLauncher
+import com.android.launcher3.R
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 sealed interface RestoreBackupUiState {
     val isLoading: Boolean
@@ -72,6 +78,33 @@ class RestoreBackupViewModel(
             } catch (t: Throwable) {
                 Log.e("RestoreBackupViewModel", "failed to parse backup", t)
                 viewModelState.update { it.copy(hasError = true) }
+            }
+        }
+    }
+
+    private val _isRestoring = MutableStateFlow(false)
+    val isRestoring = _isRestoring.asStateFlow()
+
+    /**
+     * Fugueti: runs here and not in the screen, which a rotation recreates. Once started it is not
+     * cancelled, and it restarts the launcher itself: a restore left halfway would leave the
+     * backup's settings on the old home screen.
+     */
+    fun restore(backup: LawnchairBackup) {
+        if (_isRestoring.value) return
+        _isRestoring.value = true
+        viewModelScope.launch {
+            withContext(NonCancellable) {
+                val context = getApplication<Application>()
+                try {
+                    backup.restore(backupContents.value)
+                    Toast.makeText(context, R.string.backup_restore_success, Toast.LENGTH_SHORT).show()
+                    restartLauncher(context)
+                } catch (t: Throwable) {
+                    Log.e("RestoreBackupScreen", "failed to restore backup", t)
+                    Toast.makeText(context, R.string.backup_restore_error, Toast.LENGTH_SHORT).show()
+                }
+                _isRestoring.value = false
             }
         }
     }

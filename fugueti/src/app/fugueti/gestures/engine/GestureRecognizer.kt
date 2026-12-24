@@ -343,6 +343,8 @@ class GestureRecognizer(var config: RecognizerConfig) {
 
     private fun onPointerUp(s: TouchSample): GestureKind? {
         if (phase != Phase.TWO_FINGERS) return null
+        // A third finger that lifts is not part of the gesture: keep tracking the other two.
+        if (s.liftedId != TouchSample.NO_ID && s.liftedId != idA && s.liftedId != idB) return null
         val result = evaluateTwoFingers(s, final = true)
         // Whatever happens next (the other finger moving or lifting) is not a new gesture.
         phase = Phase.DONE

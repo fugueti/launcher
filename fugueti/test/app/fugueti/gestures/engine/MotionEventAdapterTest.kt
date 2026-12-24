@@ -63,6 +63,14 @@ class MotionEventAdapterTest {
     }
 
     @Test
+    fun tellsWhichFingerLifted() {
+        val up = event(pointerAction(MotionEvent.ACTION_POINTER_UP, 2), 20, 1f to 1f, 2f to 2f, 3f to 3f)
+        assertEquals(2, MotionEventAdapter.toSample(up)!!.liftedId)
+        // The sample is reused: the next event must not keep it.
+        assertEquals(TouchSample.NO_ID, MotionEventAdapter.toSample(event(MotionEvent.ACTION_MOVE, 30, 1f to 1f, 2f to 2f))!!.liftedId)
+    }
+
+    @Test
     fun ignoresHover() {
         assertNull(MotionEventAdapter.toSample(event(MotionEvent.ACTION_HOVER_MOVE, 5, 1f to 1f)))
     }

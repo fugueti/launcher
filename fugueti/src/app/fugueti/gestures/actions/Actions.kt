@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import android.widget.Toast
+import app.fugueti.util.ExtendedLaunchFlags
 import com.android.launcher3.R
 import java.net.URISyntaxException
 
@@ -39,7 +40,8 @@ object IntentUris {
      */
     @Throws(URISyntaxException::class)
     fun parse(uri: String): Intent {
-        val trimmed = uri.trim()
+        // Saved by a Nova import on a newer Android, in versions before 16.0.10.
+        val trimmed = ExtendedLaunchFlags.remove(uri.trim())
         if (trimmed.isEmpty()) throw URISyntaxException(uri, "empty")
         val intent = Intent.parseUri(trimmed, Intent.URI_INTENT_SCHEME or Intent.URI_ANDROID_APP_SCHEME)
         intent.selector = null

@@ -2,6 +2,7 @@
 package app.lawnchair.backup
 
 import app.fugueti.backup.BackupStore
+import app.fugueti.backup.RestoredDb
 
 import android.annotation.SuppressLint
 import android.app.WallpaperManager
@@ -9,7 +10,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.util.Log
 import androidx.core.graphics.drawable.toBitmap
+import androidx.datastore.preferences.core.Preferences
 import app.lawnchair.DeviceProfileOverrides
 import app.lawnchair.LawnchairProto
 import app.lawnchair.LawnchairProto.BackupInfo
@@ -29,6 +32,7 @@ import com.google.protobuf.Timestamp
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -63,73 +67,105 @@ class LawnchairBackup(
         wallpaper = tmpWallpaper?.scaleDownToDisplaySize(context)
     }
 
+    /**
+     * Fugueti: replaces the running setup with the backup. Everything that can fail runs first,
+     * while nothing has changed; if it throws, the setup is as it was. After that the restore
+     * always gets to the end, so the caller must not cancel it and must restart the launcher
+     * when it returns.
+     */
     suspend fun restore(selectedContents: Int) {
         val contents = selectedContents and info.contents
-        // Fugueti: extract first, then apply each part through the running app (see BackupStore).
+        val withLayout = contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS)
+        val withWallpaper = contents.hasFlag(INCLUDE_WALLPAPER)
         val staging = File(context.cacheDir, "restore_${System.currentTimeMillis()}").apply { mkdirs() }
         try {
             readZipEntries { name, input ->
                 when {
-                    name.startsWith(BackupStore.FILES_PREFIX) -> {
-                        if (contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS)) {
-                            BackupStore.restoreExtraFile(context, name, input)
-                        }
-                    }
+                    name.startsWith(BackupStore.FILES_PREFIX) ->
+                        if (withLayout) BackupStore.stageExtraFile(staging, name, input)
+
                     name in STAGED_ENTRIES -> File(staging, name).outputStream().use { input.copyTo(it) }
                 }
             }
 
-            if (contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS)) {
-                // Home screen: staged as restored.db. The databases the running launcher has open
-                // are left alone (deleting them crashed it with SQLITE_READONLY_DBMOVED); after the
-                // restart ModelDbController moves restored.db in place of the grid's database and
-                // runs RestoreDbTask on it, before anything else reads it.
-                context.getDatabasePath(LAUNCHER_DB_FILE_NAME).parentFile?.listFiles()
-                    ?.filter { it.name.startsWith(RESTORED_DB_FILE_NAME) }
-                    ?.forEach { it.delete() }
-                val stagedDb = File(staging, LAUNCHER_DB_FILE_NAME)
-                if (stagedDb.exists()) {
-                    val restoredDb = launcherDbFile(context, forRestore = true)
-                    restoredDb.parentFile?.mkdirs()
-                    // Owner first: this process restarts right after and must not take it.
-                    context.getDatabasePath(RESTORED_DB_OWNER_FILE_NAME)
-                        .writeText(android.os.Process.myPid().toString())
-                    stagedDb.copyTo(restoredDb, overwrite = true)
+            val prefsFile = File(staging, PREFS_FILE_NAME)
+            val settings = if (withLayout) {
+                withContext(Dispatchers.IO) {
+                    BackupStore.requireReadablePrefs(prefsFile)
+                    val settings = BackupStore.readDataStore(File(staging, PREFS_DATASTORE_FILE_NAME))
+                    // Last: a failure here leaves nothing behind that a later start could apply.
+                    RestoredDb.prepare(context, File(staging, LAUNCHER_DB_FILE_NAME))
+                    settings
                 }
-                BackupStore.applySharedPrefs(context, File(staging, PREFS_FILE_NAME))
-                val restoredKeys = BackupStore.applyDataStore(context, File(staging, PREFS_DATASTORE_FILE_NAME))
-                BackupStore.applyBackupDefaults(context, info.lawnchairVersion, restoredKeys)
-                BackupStore.importAppDatabase(context, File(staging, PREFS_DB_FILE_NAME))
+            } else {
+                null
             }
-            if (contents.hasFlag(INCLUDE_WALLPAPER)) {
-                val wallpaperFile = File(staging, WALLPAPER_FILE_NAME)
-                if (wallpaperFile.exists()) {
-                    WallpaperManager.getInstance(context).setBitmap(BitmapFactory.decodeFile(wallpaperFile.path))
+
+            if (withLayout) {
+                applyLayoutAndSettings(staging, prefsFile, settings)
+            }
+            if (withWallpaper) {
+                try {
+                    applyWallpaper(File(staging, WALLPAPER_FILE_NAME))
+                } catch (t: Throwable) {
+                    // The home screen and settings are already in: a bad picture must not undo them.
+                    if (!withLayout) throw t
+                    Log.w(TAG, "Wallpaper not restored", t)
                 }
             }
-            if (contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS)) {
-                // After the preferences: they are now the live values, so this no longer undoes them.
-                DeviceGridState(info.gridState).writeToPrefs(context, true)
-                // Fugueti: the restored home screen belongs to the backup's grid. A backup of a
-                // default setup has no grid preferences, so Fugueti's own default grid stayed and
-                // the layout was dropped when it did not fit.
-                val backupGrid = applyBackupGrid(context, info.gridState)
-                // The database file of the restored grid, which restored.db becomes on the next
-                // start. A DB_FILE left from the old grid made the launcher open (and then delete)
-                // the wrong one; an empty one made it "migrate" to the restored grid and reset
-                // the restored layout to the default one.
-                val dbFile = (backupGrid ?: DeviceProfileOverrides.DBGridInfo(PreferenceManager.getInstance(context))).dbFile
-                LauncherPrefs.get(context).putSync(LauncherPrefs.DB_FILE.to(dbFile))
-            }
-        } catch (t: Throwable) {
-            // Fugueti: a failed restore must not leave restored.db to be applied at a later start.
-            context.getDatabasePath(LAUNCHER_DB_FILE_NAME).parentFile?.listFiles()
-                ?.filter { it.name.startsWith(RESTORED_DB_FILE_NAME) }
-                ?.forEach { it.delete() }
-            throw t
+            if (withLayout) applyGrid()
         } finally {
             staging.deleteRecursively()
         }
+    }
+
+    private suspend fun applyLayoutAndSettings(staging: File, prefsFile: File, settings: Preferences?) {
+        // Home screen: staged as restored.db. The databases the running launcher has open
+        // are left alone (deleting them crashed it with SQLITE_READONLY_DBMOVED); after the
+        // restart ModelDbController moves restored.db in place of the grid's database and
+        // runs RestoreDbTask on it, before anything else reads it.
+        RestoredDb.publish(context)
+        // From here on the setup is changing. A part that fails is left out: stopping now would
+        // leave the backup's settings on the old home screen.
+        applyPart("preferences") { BackupStore.applySharedPrefs(context, prefsFile) }
+        applyPart("settings") {
+            val restoredKeys = BackupStore.applyDataStore(context, settings)
+            BackupStore.applyBackupDefaults(context, info.lawnchairVersion, restoredKeys)
+        }
+        applyPart("files") { BackupStore.applyExtraFiles(context, staging) }
+        applyPart("app database") { BackupStore.importAppDatabase(context, File(staging, PREFS_DB_FILE_NAME)) }
+    }
+
+    private inline fun applyPart(name: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (t: Throwable) {
+            Log.e(TAG, "Restore: $name failed", t)
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private suspend fun applyWallpaper(file: File) {
+        if (!file.exists()) return
+        withContext(Dispatchers.IO) {
+            val bitmap = BitmapFactory.decodeFile(file.path) ?: throw IOException("Unreadable wallpaper")
+            WallpaperManager.getInstance(context).setBitmap(bitmap)
+        }
+    }
+
+    private fun applyGrid() {
+        // After the preferences: they are now the live values, so this no longer undoes them.
+        DeviceGridState(info.gridState).writeToPrefs(context, true)
+        // Fugueti: the restored home screen belongs to the backup's grid. A backup of a
+        // default setup has no grid preferences, so Fugueti's own default grid stayed and
+        // the layout was dropped when it did not fit.
+        val backupGrid = applyBackupGrid(context, info.gridState)
+        // The database file of the restored grid, which restored.db becomes on the next
+        // start. A DB_FILE left from the old grid made the launcher open (and then delete)
+        // the wrong one; an empty one made it "migrate" to the restored grid and reset
+        // the restored layout to the default one.
+        val dbFile = (backupGrid ?: DeviceProfileOverrides.DBGridInfo(PreferenceManager.getInstance(context))).dbFile
+        LauncherPrefs.get(context).putSync(LauncherPrefs.DB_FILE.to(dbFile))
     }
 
     /**
@@ -189,6 +225,8 @@ class LawnchairBackup(
     }
 
     companion object {
+        private const val TAG = "LawnchairBackup"
+
         // Fugueti: 2 adds custom fonts and saved wallpapers (files/...); 1 is still restorable
         private const val BACKUP_VERSION = 2
         private const val PREFS_FILE_NAME = "${LauncherFiles.SHARED_PREFERENCES_KEY}.xml"

@@ -1,5 +1,33 @@
 # Fugueti Launcher changelog
 
+## 16.0.10 (2026-12-23)
+
+* Restoring a backup or importing from Nova checks the whole file first. A damaged or incomplete
+  backup is refused and the current home screen stays as it was, instead of getting the backup's
+  settings without its layout. A wallpaper that cannot be read no longer undoes the restore, and
+  rotating the phone no longer interrupts it.
+* Importing a Nova backup made on a recent Android version into Android 14 or older no longer loses
+  most of the icons and gestures. The same goes for a Fugueti backup of a home screen that came
+  from such a Nova backup.
+* A restore of Android's own backup that is interrupted continues at the next start. Before, the
+  restored home screen could be lost for good.
+* Saved wallpapers in a backup can only point to the launcher's own wallpapers folder.
+* A gesture that opens an app no longer closes the launcher when that app was removed or changed its
+  start screen: the app's current screen opens, or a message says that no app can handle it. The
+  crashes also made gestures that use the accessibility service ask for it again while it was on.
+* An app icon's own swipe actions work again when the home screen has a custom action for the
+  same swipe.
+* Home screen swipes that change direction no longer run a side swipe action in the middle of the
+  pages, a third finger touching the screen no longer cancels a pinch or two finger swipe, and a
+  very fast double tap + swipe is no longer missed.
+* With the search bar at the top of the screen, reducing the vertical padding no longer moves the
+  first row of icons under the bar.
+* A widget of a locked work profile is no longer removed when Android drops its id.
+* Updates from GitHub: closing the major version warning by tapping outside brings the install
+  button back, and an update without a checksum is not installed.
+* Google Play version: drawer search settings no longer offer photo and video search, which that
+  version has no permission for.
+
 ## 16.0.9 (2026-12-17)
 
 * Returning to the home screen no longer waits on the Google feed: connecting to and

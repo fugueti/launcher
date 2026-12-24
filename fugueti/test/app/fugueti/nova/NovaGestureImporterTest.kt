@@ -68,6 +68,13 @@ class NovaGestureImporterTest {
     }
 
     @Test
+    fun flagsOlderAndroidCannotReadAreNotKept() {
+        val value = "Wi-Fi\$#Intent;action=android.settings.WIFI_SETTINGS;launchFlags=0x10000000;extendedLaunchFlags=0x4;end"
+        val config = NovaGestureImporter.toConfig(value) as GestureHandlerConfig.OpenIntent
+        assertFalse(config.uri.contains("extendedLaunchFlags"))
+    }
+
+    @Test
     fun otherIntentsBecomeOpenIntent() {
         val value = "Wi-Fi\$#Intent;action=android.settings.WIFI_SETTINGS;launchFlags=0x10000000;end"
         val config = NovaGestureImporter.toConfig(value) as GestureHandlerConfig.OpenIntent

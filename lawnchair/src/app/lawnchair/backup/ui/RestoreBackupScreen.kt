@@ -4,7 +4,6 @@ package app.lawnchair.backup.ui
 import android.app.Activity
 import android.content.Intent
 import android.content.res.Configuration
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,10 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,10 +49,8 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.RestoreBackup
 import app.lawnchair.util.BackHandler
 import app.lawnchair.util.hasFlag
-import app.lawnchair.util.restartLauncher
 import com.android.launcher3.R
 import java.util.Base64
-import kotlinx.coroutines.launch
 
 fun NavGraphBuilder.restoreBackupGraph() {
     composable<RestoreBackup> { backStackEntry ->
@@ -122,27 +116,9 @@ fun ColumnScope.RestoreBackupOptions(
     val backupContents = backup.info.contents
     val contents by viewModel.backupContents.collectAsStateWithLifecycle()
 
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var restoringBackup by remember { mutableStateOf(false) }
+    val restoringBackup by viewModel.isRestoring.collectAsStateWithLifecycle()
     if (restoringBackup) {
         BackHandler {}
-    }
-
-    fun restoreBackup() {
-        if (restoringBackup) return
-        scope.launch {
-            restoringBackup = true
-            try {
-                backup.restore(contents)
-                Toast.makeText(context, R.string.backup_restore_success, Toast.LENGTH_SHORT).show()
-                restartLauncher(context)
-            } catch (t: Throwable) {
-                Log.e("RestoreBackupScreen", "failed to restore backup", t)
-                Toast.makeText(context, R.string.backup_restore_error, Toast.LENGTH_SHORT).show()
-            }
-            restoringBackup = false
-        }
     }
 
     if (isPortrait) {
@@ -201,7 +177,7 @@ fun ColumnScope.RestoreBackupOptions(
             .padding(horizontal = 16.dp),
     ) {
         Button(
-            onClick = { restoreBackup() },
+            onClick = { viewModel.restore(backup) },
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .fillMaxWidth(),

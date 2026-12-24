@@ -17,10 +17,27 @@
 package app.lawnchair.gestures.handlers
 
 import android.content.Context
+import app.fugueti.gestures.actions.ActionErrors
 import app.lawnchair.LawnchairLauncher
+import kotlin.coroutines.cancellation.CancellationException
 
 sealed class GestureHandler(val context: Context) {
     abstract suspend fun onTrigger(launcher: LawnchairLauncher)
+
+    /**
+     * Fugueti: runs the action from a gesture. An action that fails (its app was removed, for
+     * example) shows a message; an exception here would close the launcher, and Android then stops
+     * its accessibility service until the user turns it off and on.
+     */
+    suspend fun run(launcher: LawnchairLauncher) {
+        try {
+            onTrigger(launcher)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            ActionErrors.report(launcher, e)
+        }
+    }
 }
 
 class NoOpGestureHandler(context: Context) : GestureHandler(context) {

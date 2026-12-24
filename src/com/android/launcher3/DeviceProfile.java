@@ -1803,9 +1803,7 @@ public class DeviceProfile {
                 paddingBottom +=
                         workspacePageIndicatorHeight - mWorkspacePageIndicatorOverlapWorkspace;
             }
-            // Fugueti: the pages start below a search bar at the top of the screen.
-            int paddingTop = workspaceTopPadding + (mIsScalableGrid ? 0 : edgeMarginPx)
-                    + getScreenTopQsbSpace();
+            int paddingTop = workspaceTopPadding + (mIsScalableGrid ? 0 : edgeMarginPx);
             int paddingLeft = desiredWorkspaceHorizontalMarginPx;
             int paddingRight = desiredWorkspaceHorizontalMarginPx;
 
@@ -1821,7 +1819,10 @@ public class DeviceProfile {
             // (Horizontal is applied at the source margin so the cells fill the freed space.)
             // The dock (hotseatBarSizePx) reservation in the bottom padding must be preserved,
             // otherwise reducing the factor pulls the last row into the dock and clips it.
-            paddingTop = Math.round(paddingTop * workspacePaddingVerticalFactor);
+            // Fugueti: the pages start below a search bar at the top of the screen. Its room is kept
+            // out of the factor for the same reason.
+            paddingTop = Math.round(paddingTop * workspacePaddingVerticalFactor)
+                    + getScreenTopQsbSpace();
             int bottomHotseatReserve = Math.min(hotseatBarSizePx, paddingBottom);
             paddingBottom = bottomHotseatReserve
                     + Math.round((paddingBottom - bottomHotseatReserve) * workspacePaddingVerticalFactor);

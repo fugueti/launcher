@@ -307,6 +307,27 @@ class GestureRecognizerTest {
         assertEquals(GestureKind.PINCH_OUT, result)
     }
 
+    @Test
+    fun thirdFingerLiftingDoesNotEndTheGesture() {
+        r.onTouch(TouchSample.single(DOWN, t, 400f, 1000f))
+        t += 5
+        two(POINTER_DOWN, 400f, 1000f, 700f, 1000f)
+        val three = listOf(TouchPointer(0, 400f, 1000f), TouchPointer(1, 700f, 1000f), TouchPointer(2, 550f, 1300f))
+        t += 5
+        r.onTouch(TouchSample(POINTER_DOWN, t, three))
+        t += 5
+        assertNull(r.onTouch(TouchSample(POINTER_UP, t, three, liftedId = 2)))
+        var result: GestureKind? = null
+        for (i in 1..10) {
+            t += 12
+            val d = 40f * i
+            result = result ?: r.onTouch(
+                TouchSample(MOVE, t, listOf(TouchPointer(0, 400f - d, 1000f), TouchPointer(1, 700f + d, 1000f))),
+            )
+        }
+        assertEquals(GestureKind.PINCH_OUT, result)
+    }
+
     // endregion
 
     // region robustness

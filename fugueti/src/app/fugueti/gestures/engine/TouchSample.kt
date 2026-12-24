@@ -41,7 +41,7 @@ class TouchPointer(var id: Int, var x: Float, var y: Float) {
 /**
  * A snapshot of the screen at one instant: what happened ([action]), when ([timeMs]) and where
  * every finger currently on the screen is ([pointers]). For POINTER_UP and UP the lifted finger
- * is still listed, exactly like Android does.
+ * is still listed, exactly like Android does; for POINTER_UP [liftedId] says which one it is.
  *
  * Not a data class: the motion adapter reuses one sample and fills it in place. Callers that
  * build their own samples (the unit tests) still get a fresh instance from the constructor.
@@ -50,6 +50,7 @@ class TouchSample(
     var action: TouchAction,
     var timeMs: Long,
     var pointers: List<TouchPointer>,
+    var liftedId: Int = NO_ID,
 ) {
     val pointerCount: Int get() = pointers.size
 
@@ -77,6 +78,9 @@ class TouchSample(
     override fun toString(): String = "TouchSample(action=$action, timeMs=$timeMs, pointers=$pointers)"
 
     companion object {
+        /** [liftedId] when no finger lifted, or it is not known which one did. */
+        const val NO_ID = -1
+
         /** Convenience for one finger samples, mostly used by tests. */
         fun single(action: TouchAction, timeMs: Long, x: Float, y: Float) =
             TouchSample(action, timeMs, listOf(TouchPointer(0, x, y)))

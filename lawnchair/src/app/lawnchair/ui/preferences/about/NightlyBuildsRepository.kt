@@ -121,6 +121,11 @@ class NightlyBuildsRepository(
     }
 
     private suspend fun downloadApk(url: String, expectedSha256: String?, onProgress: (Float) -> Unit): File? {
+        // Fugueti: GitHub gives a SHA-256 for every file; without it the APK cannot be checked.
+        if (expectedSha256 == null) {
+            Log.e(TAG, "No SHA256 for the update, not downloading it")
+            return null
+        }
         return try {
             val cacheDir = applicationContext.cacheDir
             val apkDirPath = cacheDir.toPath().resolve("updates").createDirectories()
@@ -146,15 +151,13 @@ class NightlyBuildsRepository(
                     }
                 }
             }
-            if (expectedSha256 != null) {
-                val computedHash = messageDigest.digest().joinToString("") { "%02x".format(it) }
-                if (!computedHash.equals(expectedSha256, ignoreCase = true)) {
-                    Log.e(TAG, "SHA256 verification failed. Expected: $expectedSha256, Got: $computedHash")
-                    apkFilePath.deleteIfExists()
-                    return null
-                }
-                Log.d(TAG, "SHA256 verification passed: $computedHash")
+            val computedHash = messageDigest.digest().joinToString("") { "%02x".format(it) }
+            if (!computedHash.equals(expectedSha256, ignoreCase = true)) {
+                Log.e(TAG, "SHA256 verification failed. Expected: $expectedSha256, Got: $computedHash")
+                apkFilePath.deleteIfExists()
+                return null
             }
+            Log.d(TAG, "SHA256 verification passed: $computedHash")
 
             apkFilePath.toFile()
         } catch (e: Exception) {
